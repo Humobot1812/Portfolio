@@ -116,10 +116,10 @@
 \textbf{CAVE DIVER — Autonomous 6-Wheeled Subterranean Exploration Rover} \hfill \textit{September 2026 - Present}\\
 \textit{Smart India Hackathon 2026, PDPM IIITDMJ} \hfill \textit{\href{https://github.com/Humobot1812/CAVE_DIVER_6_Wheeled_Rover}{github.com/Humobot1812/CAVE\_DIVER\_6\_Wheeled\_Rover}}
 \begin{itemize}[leftmargin=1.2rem,itemsep=1.5pt,topsep=2pt,parsep=0pt]
-  \item Engineered an autonomous 6-wheeled robotic rover platform in Ignition Gazebo (Fortress) with custom Armo\_bot URDF and cave SDF worlds for GPS-denied subterranean reconnaissance and hazard monitoring.
-  \item Integrated dual-spectrum visual inspection, capturing synchronized optical RGB (/camera/image\_raw) and LWIR thermal (/thermal/image\_raw) video feeds with tactical HUD overlays for survivor and obstacle detection.
-  \item Developed an atmospheric hazard telemetry suite continuously monitoring six environmental parameters: Temperature, Relative Humidity, CO\textsubscript{2}, O\textsubscript{2}, Methane (CH\textsubscript{4}), and Carbon Monoxide (CO).
-  \item Built a web Ground Control Station in Flask 3.1 \& HTML5/WebSocket (port 5001) rendering live dual feeds, gas dials, a 2D LiDAR radar sweep display, spotlight control, and QR matrix landmark navigation via ros\_gz\_bridge.
+  \item Engineered an autonomous 6-wheeled subterranean rover (Armo\_bot) in Ignition Gazebo (Fortress) with cave SDF worlds, QR matrix landmark navigation, and a 2D LiDAR radar sweep display via ros\_gz\_bridge for GPS-denied reconnaissance.
+  \item Integrated dual-spectrum visual inspection (synchronized RGB /camera/image\_raw \& LWIR thermal /thermal/image\_raw with HUD) and a 6-channel atmospheric hazard telemetry suite (Temperature, RH, CO\textsubscript{2}, O\textsubscript{2}, CH\textsubscript{4}, CO) in a Flask 3.1 web GCS (port 5001).
+  \item Designed the complete buildable Fusion 360 hardware (750 $\times$ 700 $\times$ 404 mm, $\sim$15.3 kg) preserving all 22 URDF frames: rocker-bogie suspension, 6$\times$ 100 mm gear-motor wheels with independent MG996R steering on 6808 bearings (crab, spin, arc modes), and pan-tilt turret.
+  \item Produced manufacturing deliverables and KiCad 10 ERC-verified schematics (RPi 4, Arduino Nano, ESP32, PCA9685, RPLIDAR A1M8, MLX90640, 3S 10Ah LiPo): 21 DXF plates, 27 PETG STLs, 147-line BOM, 76-line wire list, build guide, and 77-page engineering report.
 \end{itemize}
 
 \vspace{3pt}

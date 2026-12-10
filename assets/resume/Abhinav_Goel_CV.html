@@ -598,14 +598,18 @@
               target="_blank" class="link-web">github.com/Humobot1812/CAVE_DIVER_6_Wheeled_Rover</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Engineered an autonomous 6-wheeled robotic rover platform in Ignition Gazebo (Fortress) with custom Armo_bot
-            URDF and cave SDF worlds for GPS-denied subterranean reconnaissance and hazard monitoring.</li>
-          <li>Integrated dual-spectrum visual inspection, capturing synchronized optical RGB (/camera/image_raw) and LWIR
-            thermal (/thermal/image_raw) video feeds with tactical HUD overlays for survivor and obstacle detection.</li>
-          <li>Developed an atmospheric hazard telemetry suite continuously monitoring six environmental parameters:
-            Temperature, Relative Humidity, CO₂, O₂, Methane (CH₄), and Carbon Monoxide (CO).</li>
-          <li>Built a web Ground Control Station in Flask 3.1 &amp; HTML5/WebSocket (port 5001) rendering live dual feeds,
-            gas dials, a 2D LiDAR radar sweep display, spotlight control, and QR matrix landmark navigation via ros_gz_bridge.</li>
+          <li>Engineered an autonomous 6-wheeled subterranean rover (Armo_bot) in Ignition Gazebo (Fortress) with cave
+            SDF worlds, QR matrix landmark navigation, and a 2D LiDAR radar sweep display via ros_gz_bridge for
+            GPS-denied reconnaissance.</li>
+          <li>Integrated dual-spectrum visual inspection (synchronized RGB /camera/image_raw &amp; LWIR thermal
+            /thermal/image_raw with HUD) and a 6-channel atmospheric hazard telemetry suite (Temperature, RH, CO₂, O₂,
+            CH₄, CO) in a Flask 3.1 web GCS (port 5001).</li>
+          <li>Designed the complete buildable Fusion 360 hardware (750 × 700 × 404 mm, ~15.3 kg) preserving all 22 URDF
+            frames: rocker-bogie suspension, 6× 100 mm gear-motor wheels with independent MG996R steering on 6808
+            bearings (crab, spin, arc modes), and pan-tilt turret.</li>
+          <li>Produced manufacturing deliverables and KiCad 10 ERC-verified schematics (RPi 4, Arduino Nano, ESP32,
+            PCA9685, RPLIDAR A1M8, MLX90640, 3S 10Ah LiPo): 21 DXF plates, 27 PETG STLs, 147-line BOM, 76-line wire
+            list, build guide, and 77-page engineering report.</li>
         </ul>
       </div>
 
