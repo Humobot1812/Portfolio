@@ -555,11 +555,13 @@
           <li>Developed a multi-robot agricultural system integrating an autonomous mobile robot (eBot) for greenhouse
             navigation with a dock-based UR5 manipulator for automated fruit and fertilizer handling in Gazebo.</li>
           <li>Implemented a LiDAR-based RANSAC shape detector converting polar scans to Cartesian clusters, fitting
-            lines and verifying vertex angles to classify triangular (fertilizer) and square (bad health) plant markers.</li>
+            lines and verifying vertex angles to classify triangular (fertilizer) and square (bad health) plant markers.
+          </li>
           <li>Engineered a vision pipeline utilizing ArUco markers, HSV color segmentation, contour centroid extraction,
             and IQR depth filtering, broadcasting dynamic TF2 transforms for targets and docking stations.</li>
           <li>Programmed UR5 delta-twist servo control and PID positioning with intermediate waypoints to avoid
-            kinematic singularities; qualified as a Top 10 National Finalist among 400+ collegiate teams across India.</li>
+            kinematic singularities; qualified as a Top 10 National Finalist among 400+ collegiate teams across India.
+          </li>
         </ul>
       </div>
 
@@ -581,7 +583,8 @@
             Arduino Nano running ROSArduinoBridge firmware for motor PID control and quadrature encoder feedback.</li>
           <li>Configured SLAM Toolbox for 2D mapping and Nav2 with AMCL for autonomous rack-to-rack path planning and
             obstacle avoidance using an RPLidar A1M8 in physical warehouse environments.</li>
-          <li>Engineered an active-vision scanning mast with an ESP32-CAM Wi-Fi MJPEG stream and HTTP pan-tilt servo tracking,
+          <li>Engineered an active-vision scanning mast with an ESP32-CAM Wi-Fi MJPEG stream and HTTP pan-tilt servo
+            tracking,
             running OpenCV WeChat QR and PyZbar to decode rack barcodes and log records to Excel and CSV ledgers.</li>
         </ul>
       </div>
@@ -607,9 +610,6 @@
           <li>Designed the complete buildable Fusion 360 hardware (750 × 700 × 404 mm, ~15.3 kg) preserving all 22 URDF
             frames: rocker-bogie suspension, 6× 100 mm gear-motor wheels with independent MG996R steering on 6808
             bearings (crab, spin, arc modes), and pan-tilt turret.</li>
-          <li>Produced manufacturing deliverables and KiCad 10 ERC-verified schematics (RPi 4, Arduino Nano, ESP32,
-            PCA9685, RPLIDAR A1M8, MLX90640, 3S 10Ah LiPo): 21 DXF plates, 27 PETG STLs, 147-line BOM, 76-line wire
-            list, build guide, and 77-page engineering report.</li>
         </ul>
       </div>
 
@@ -631,8 +631,10 @@
             commands, automated RTL execution, and conversational telemetry SITREP briefings.</li>
           <li>Built a Primary Flight Display (PFD) HUD with artificial horizon, Google Satellite imagery, and a live
             multi-channel Telemetry Oscilloscope plotting altitude, climb rate, battery voltage, and groundspeed.</li>
-          <li>Engineered a Geofence Safety Console for setting cylindrical boundaries, altitude ceilings, and keep-in/out
-            corridors, with automated synchronization from flight controllers and low-latency GStreamer H.264 video.</li>
+          <li>Engineered a Geofence Safety Console for setting cylindrical boundaries, altitude ceilings, and
+            keep-in/out
+            corridors, with automated synchronization from flight controllers and low-latency GStreamer H.264 video.
+          </li>
         </ul>
       </div>
 
@@ -652,9 +654,11 @@
             assistance and software-enforced safety envelopes for ArduPilot and PX4 drones.</li>
           <li>Implemented 3D body-frame velocity teleoperation via gamepad/joystick with single-button discrete flight
             commands (Arm, Takeoff, Land, RTL, Hold, Kill) and live speed scaling via D-pad.</li>
-          <li>Engineered a multi-core AI hand gesture control worker process with CPU affinity pinning and MediaPipe Hand
+          <li>Engineered a multi-core AI hand gesture control worker process with CPU affinity pinning and MediaPipe
+            Hand
             Landmarker (TFLite XNNPACK delegate) for touchless strafe, climb, and closed-fist yaw rotation.</li>
-          <li>Configured embedded polygon geofencing with altitude ceilings triggering automated auto-RTL on boundary breach,
+          <li>Configured embedded polygon geofencing with altitude ceilings triggering automated auto-RTL on boundary
+            breach,
             with one-command unified Gazebo Harmonic and ArduPilot SITL simulation launch.</li>
         </ul>
       </div>
@@ -677,7 +681,8 @@
             sweep large disaster zones at 25 m altitude.</li>
           <li>Deployed real-time AI human detection models on live downward camera feeds, converting pixel detections to
             geographic GPS coordinates and dynamically controlling camera pan/tilt tracking toward victims.</li>
-          <li>Validated complete mission execution (automated arming, takeoff, waypoint traversal, victim loiter, and RTL)
+          <li>Validated complete mission execution (automated arming, takeoff, waypoint traversal, victim loiter, and
+            RTL)
             across ArduPilot SITL simulation and physical multirotor hardware flight tests.</li>
         </ul>
       </div>
@@ -694,9 +699,11 @@
               class="link-web">github.com/Humobot1812/Aerothon-25</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Engineered an autonomous survey and object detection drone using ROS 2, DroneKit, and Pixhawk for competitive
+          <li>Engineered an autonomous survey and object detection drone using ROS 2, DroneKit, and Pixhawk for
+            competitive
             presentation at SAE Aerothon 2025.</li>
-          <li>Deployed YOLOv4-tiny using OpenCV DNN on an onboard companion computer for real-time edge target and hotspot
+          <li>Deployed YOLOv4-tiny using OpenCV DNN on an onboard companion computer for real-time edge target and
+            hotspot
             identification during autonomous flight.</li>
           <li>Designed an automated mission interrupt pipeline: switches from AUTO to GUIDED mode upon target detection,
             descends, performs PID-based visual centering and hover inspection, then climbs and resumes survey.</li>
@@ -718,7 +725,8 @@
               class="link-web">github.com/Humobot1812/Differential-Drive-ROS2-Navigation-Project</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Constructed a complete simulation and navigation stack for a 4-wheeled differential-drive robot (Armo_description)
+          <li>Constructed a complete simulation and navigation stack for a 4-wheeled differential-drive robot
+            (Armo_description)
             using ROS 2 Humble and Gazebo Harmonic.</li>
           <li>Modeled kinematic chains, wheel inertia matrices, collision geometries, 2D LiDAR, and IMU plugins using
             modular URDF/Xacro macros with gazebo_bridge integration.</li>
@@ -741,11 +749,14 @@
               target="_blank" class="link-web">github.com/Humobot1812/Smart-Multi-Protocol-ESP32-Transmitter</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Designed and built a modular smart transmitter utilizing a dual-ESP32 architecture: a Controller ESP32 reading
+          <li>Designed and built a modular smart transmitter utilizing a dual-ESP32 architecture: a Controller ESP32
+            reading
             inputs and a Dashboard ESP32 managing UI and RF transmission via UART.</li>
-          <li>Interfaced 2 analog joysticks, 5 potentiometers, a 4×4 matrix keypad, and digital push buttons for comprehensive
+          <li>Interfaced 2 analog joysticks, 5 potentiometers, a 4×4 matrix keypad, and digital push buttons for
+            comprehensive
             multichannel robotics teleoperation.</li>
-          <li>Programmed a 128×64 ST7920 graphical LCD using the U8g2 library, featuring boot animations, keypad password
+          <li>Programmed a 128×64 ST7920 graphical LCD using the U8g2 library, featuring boot animations, keypad
+            password
             security, real-time channel bar graphs, battery monitoring, and wheel ratio configuration.</li>
           <li>Supported four switchable wireless protocols (NRF24L01+ 2.4 GHz, ESP-NOW 250 m, Wi-Fi UDP, and Bluetooth),
             with an onboard MPU6050 IMU enabling tilt-based gesture control.</li>
@@ -760,11 +771,12 @@
         </div>
         <div class="entry-row2">
           <span class="entry-sub">Aero Fabrication Club, PDPM IIITDMJ</span>
-          <span class="entry-sub-right"><a href="https://youtube.com/playlist?list=PLQcgql__dXrcVR0A4IEijRmWpTvdtAOpG" target="_blank"
-              class="link-web">youtube.com/playlist?list=PLQcgql__dXrcVR0A4IEijRmWpTvdtAOpG</a></span>
+          <span class="entry-sub-right"><a href="https://youtube.com/playlist?list=PLQcgql__dXrcVR0A4IEijRmWpTvdtAOpG"
+              target="_blank" class="link-web">youtube.com/playlist?list=PLQcgql__dXrcVR0A4IEijRmWpTvdtAOpG</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Designed and fabricated custom 3-phase Electronic Speed Controllers (ESCs) using discrete N-channel MOSFETs
+          <li>Designed and fabricated custom 3-phase Electronic Speed Controllers (ESCs) using discrete N-channel
+            MOSFETs
             and gate drivers, eliminating commercial off-the-shelf ESC modules.</li>
           <li>Implemented 6-step trapezoidal commutation firmware on an ESP32-S3 microcontroller, achieving smooth BLDC
             motor speed regulation with configurable acceleration profiles.</li>
@@ -787,13 +799,17 @@
               class="link-web">github.com/Humobot1812/Robotic_arm</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Fabricated an articulated 5-DOF robotic arm (Base, Shoulder, Elbow, Wrist, Gripper) driven by an Arduino Uno
+          <li>Fabricated an articulated 5-DOF robotic arm (Base, Shoulder, Elbow, Wrist, Gripper) driven by an Arduino
+            Uno
             interfacing with a PCA9685 16-channel I²C servo controller.</li>
-          <li>Mounted an ESP32-CAM on the end-effector providing real-time wireless Wi-Fi video streaming of manipulation tasks
+          <li>Mounted an ESP32-CAM on the end-effector providing real-time wireless Wi-Fi video streaming of
+            manipulation tasks
             to a custom desktop operator dashboard.</li>
-          <li>Developed an AI vision teleoperation pipeline in Python using OpenCV and MediaPipe, tracking 21 hand landmarks
+          <li>Developed an AI vision teleoperation pipeline in Python using OpenCV and MediaPipe, tracking 21 hand
+            landmarks
             to convert human hand motion into real-time arm servo commands.</li>
-          <li>Implemented pinch gesture recognition for gripper open/close and geometric Forward and Inverse Kinematics (FK/IK)
+          <li>Implemented pinch gesture recognition for gripper open/close and geometric Forward and Inverse Kinematics
+            (FK/IK)
             with workspace boundary checks and KP gain tuning over USB serial.</li>
         </ul>
       </div>
@@ -810,7 +826,8 @@
               class="link-web">github.com/Humobot1812/Snake_Robot</a></span>
         </div>
         <ul class="cv-bullets">
-          <li>Engineered a bio-inspired multi-segment snake robot simulation in ROS 2 Humble and Gazebo utilizing modular
+          <li>Engineered a bio-inspired multi-segment snake robot simulation in ROS 2 Humble and Gazebo utilizing
+            modular
             snake_robot_description and snake_robot_controller packages.</li>
           <li>Constructed modular body segments interconnected with revolute joints in URDF/Xacro, configuring Gazebo
             physics plugins and ros_gz_bridge topic communications.</li>
@@ -920,8 +937,10 @@
     <div class="section">
       <div class="section-title">Memberships</div>
       <ul class="cv-bullets">
-        <li><strong>Electronics and Robotics Society of PDPM IIITDMJ</strong> (Coordinator, March 2026 – Present | Member, August 2024 – March 2026)</li>
-        <li><strong>Aero Fabrication Club of PDPM IIITDMJ</strong> (Core Committee Member, May 2025 – Present | Member, August 2024 – May 2025)</li>
+        <li><strong>Electronics and Robotics Society of PDPM IIITDMJ</strong> (Coordinator, March 2026 – Present |
+          Member, August 2024 – March 2026)</li>
+        <li><strong>Aero Fabrication Club of PDPM IIITDMJ</strong> (Core Committee Member, May 2025 – Present | Member,
+          August 2024 – May 2025)</li>
       </ul>
     </div>
 
