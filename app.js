@@ -1,773 +1,663 @@
-// ===== PARTICLE SYSTEM =====
-class ParticleSystem {
-  constructor(canvas) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
-    this.particles = [];
-    this.mouse = { x: -1000, y: -1000 };
-    this.resize();
-    window.addEventListener('resize', () => this.resize());
-    document.addEventListener('mousemove', e => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; });
-    this.init();
-    this.animate();
-  }
-  resize() { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; }
-  init() {
-    this.particles = [];
-    const count = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
-    for (let i = 0; i < count; i++) {
-      this.particles.push({
-        x: Math.random() * this.canvas.width, y: Math.random() * this.canvas.height,
-        vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5,
-        r: Math.random() * 2 + 1, color: Math.random() > 0.5 ? '0,240,255' : '191,90,242'
-      });
-    }
-  }
-  animate() {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.particles.forEach(p => {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
-      if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
-      const dx = this.mouse.x - p.x, dy = this.mouse.y - p.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 150) { p.x -= dx * 0.02; p.y -= dy * 0.02; }
-      this.ctx.beginPath();
-      this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      this.ctx.fillStyle = `rgba(${p.color},${0.6})`;
-      this.ctx.fill();
-    });
-    for (let i = 0; i < this.particles.length; i++) {
-      for (let j = i + 1; j < this.particles.length; j++) {
-        const dx = this.particles[i].x - this.particles[j].x;
-        const dy = this.particles[i].y - this.particles[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140) {
-          this.ctx.beginPath();
-          this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
-          this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
-          this.ctx.strokeStyle = `rgba(0,240,255,${0.15 * (1 - dist / 140)})`;
-          this.ctx.lineWidth = 0.5;
-          this.ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(() => this.animate());
-  }
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const press = (buttons, on) => buttons.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+
+// ===== NAV =====
+function initNav() {
+  const menu = $('.menu'), nav = $('#nav');
+  const set = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); };
+  menu.addEventListener('click', () => set(!nav.classList.contains('open')));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+  // Skip link without leaving a fragment in the address
+  $('.skip').addEventListener('click', e => { e.preventDefault(); $('#main').tabIndex = -1; $('#main').focus(); });
 }
 
-// ===== 3D ROBOT (Three.js) =====
-function initRobot() {
-  const container = document.getElementById('robot-canvas');
-  if (!container) return;
+// Old one-page bookmarks such as /#contact go to the matching page
+function redirectOldLinks() {
+  const pages = { projects: 'robots.html', skills: 'skills.html', experience: 'experience.html', about: 'experience.html', achievements: 'results.html', contact: 'contact.html', home: './', stack: './' };
+  const to = pages[location.hash.slice(1)];
+  if (to) location.replace(to);
+}
+
+// ===== PROJECT VIEWERS AND FILTERS =====
+function initProjects() {
+  $$('.station').forEach(station => {
+    const views = $$('.view', station), keys = $$('[data-view]', station), kind = $('.kind', station);
+    let current = 0, onScreen = false;
+    const sync = () => views.forEach((v, i) => {
+      const video = $('video', v);
+      if (!video) return;
+      if (i === current && onScreen && !reduceMotion) video.play().catch(() => {});
+      else video.pause();
+    });
+    if (reduceMotion) $$('video', station).forEach(v => v.controls = true);
+    keys.forEach((key, i) => key.addEventListener('click', () => {
+      current = i;
+      views.forEach((v, j) => v.hidden = i !== j);
+      kind.textContent = views[i].dataset.kind;
+      press(keys, key);
+      sync();
+    }));
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(station);
+  });
+
+  // robots.html?robot=p-wareops opens at that robot
+  const wanted = document.getElementById(new URLSearchParams(location.search).get('robot'));
+  if (wanted) wanted.scrollIntoView();
+
+  const filters = $$('[data-filter]');
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    press(filters, btn);
+    $$('[data-cats]').forEach(el => {
+      el.hidden = btn.dataset.filter !== 'all' && !el.dataset.cats.split(' ').includes(btn.dataset.filter);
+    });
+  }));
+
+  const labKeys = $$('[data-lab]');
+  labKeys.forEach(btn => btn.addEventListener('click', () => {
+    press(labKeys, btn);
+    $$('[data-group]').forEach(el => {
+      el.hidden = btn.dataset.lab !== 'all' && el.dataset.group !== btn.dataset.lab;
+      if (el.hidden) $$('video', el).forEach(v => v.pause());
+    });
+  }));
+}
+
+// ===== PHOTO AND VIDEO VIEWER =====
+// Gallery items open over the page, not as a file, so no server can turn a click into a download.
+function initViewer() {
+  const items = $$('.shots a[href$=".webp"], .shots a[href$=".jpg"], .shots a[href$=".png"], .shots video');
+  if (!items.length) return;
+  const box = document.createElement('dialog');
+  box.className = 'viewbox';
+  box.setAttribute('aria-label', 'Photo and video viewer');
+  box.innerHTML = '<figure><img alt=""><video controls loop playsinline></video><figcaption></figcaption></figure>' +
+    '<div class="keys"><button type="button" class="key" data-step="-1">Previous</button>' +
+    '<button type="button" class="key" data-step="1">Next</button>' +
+    '<button type="button" class="key" data-close autofocus>Close</button></div>';
+  document.body.append(box);
+  const img = $('img', box);
+  const clip = $('video', box);
+  const caption = $('figcaption', box);
+  const isVideo = el => el.tagName === 'VIDEO';
+  const stop = () => { clip.pause(); clip.removeAttribute('src'); clip.load(); };
+  let set = [], at = 0;
+  const show = i => {
+    at = (i + set.length) % set.length;
+    const item = set[at];
+    stop();
+    img.hidden = isVideo(item);
+    clip.hidden = !isVideo(item);
+    if (isVideo(item)) {
+      caption.textContent = item.dataset.caption;
+      clip.setAttribute('aria-label', item.dataset.caption);
+      clip.poster = item.poster;
+      clip.src = item.getAttribute('src');
+      clip.play().catch(() => {});
+    } else {
+      img.src = item.getAttribute('href');
+      img.alt = caption.textContent = $('img', item).alt;
+    }
+  };
+  const open = item => {
+    // Previous and Next walk whatever the gallery filter leaves visible
+    set = items.filter(el => el.offsetParent);
+    box.showModal();
+    show(set.indexOf(item));
+  };
+  items.forEach(item => {
+    if (isVideo(item)) {
+      // in the grid a video is only a thumbnail; it plays in the viewer
+      item.dataset.caption = item.getAttribute('aria-label') || '';
+      item.removeAttribute('controls');
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-label', 'Play video: ' + item.dataset.caption);
+      item.closest('figure').classList.add('clip');
+      item.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(item); }
+      });
+    }
+    item.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      open(item);
+    });
+  });
+  $$('[data-step]', box).forEach(b => b.addEventListener('click', () => show(at + Number(b.dataset.step))));
+  $('[data-close]', box).addEventListener('click', () => box.close());
+  box.addEventListener('close', stop);
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', e => {
+    if (e.target === clip) return; // arrows seek inside the player
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+}
+
+// ===== COPY EMAIL =====
+function initCopy() {
+  const btn = $('#copyMail');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(btn.dataset.mail); btn.textContent = 'Email copied'; }
+    catch { btn.textContent = 'Copy failed: select the address above'; }
+    setTimeout(() => btn.textContent = 'Copy email', 2500);
+  });
+}
+
+// ===== 3D WORK CELL =====
+function initCell() {
+  const box = $('#robot-canvas'), status = $('#cellStatus');
+  if (!box) return;
+  const fail = () => { box.classList.add('failed'); box.textContent = 'The 3D work cell needs WebGL. The robots are all below.'; $('.pendant').hidden = true; };
+  if (!window.THREE) return fail();
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return fail(); }
+
   const scene = new THREE.Scene();
-  const getW = () => container.clientWidth || 400;
-  const getH = () => container.clientHeight || 480;
-
-  // Adjusted camera to see the wider fleet, slightly lower and further back
-  const camera = new THREE.PerspectiveCamera(45, getW() / getH(), 0.1, 1000);
-  camera.position.set(0, 0.5, 11);
-
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setSize(getW(), getH());
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  container.appendChild(renderer.domElement);
-
-  // Lighting
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-  scene.add(ambientLight);
-
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-  dirLight.position.set(5, 10, 7);
-  scene.add(dirLight);
-
-  const cyanLight = new THREE.PointLight(0x00f0ff, 3, 15);
-  cyanLight.position.set(-4, 2, 2);
-  scene.add(cyanLight);
-
-  const magLight = new THREE.PointLight(0xbf5af2, 3, 15);
-  magLight.position.set(4, -1, 3);
-  scene.add(magLight);
-
-  // Materials
-  const matDark = new THREE.MeshStandardMaterial({ color: 0x151515, metalness: 0.8, roughness: 0.2 });
-  const matMetal = new THREE.MeshStandardMaterial({ color: 0x888888, metalness: 0.9, roughness: 0.4 });
-  const matCyan = new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x00f0ff, emissiveIntensity: 0.5 });
-  const matMag = new THREE.MeshStandardMaterial({ color: 0xbf5af2, emissive: 0xbf5af2, emissiveIntensity: 0.5 });
-  const matGlass = new THREE.MeshStandardMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.2, metalness: 0.1, roughness: 0.1 });
-  const matSelect = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.0 });
-
-  const fleet = new THREE.Group();
-  scene.add(fleet);
-
-  const interactableBots = [];
-
-  // --- 1. DRONE (Quadrotor) ---
-  const drone = new THREE.Group();
-  drone.position.set(0, 2, -1);
-  drone.userData = { targetX: 0, targetY: 2, isSelected: false };
-  interactableBots.push(drone);
-
-  // Wrap drone body elements in a sub-group so we can apply the hover sine wave to the sub-group, leaving the root group free for lerping Y.
-  const droneVisuals = new THREE.Group();
-  drone.add(droneVisuals);
-
-  const dBody = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.8), matDark);
-  droneVisuals.add(dBody);
-
-  const dCore = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matCyan);
-  dCore.position.y = 0.2;
-  droneVisuals.add(dCore);
-  drone.userData.coreMat = dCore;
-
-  const props = [];
-  const armOffsets = [
-    { x: 0.6, z: 0.6 }, { x: -0.6, z: 0.6 },
-    { x: 0.6, z: -0.6 }, { x: -0.6, z: -0.6 }
-  ];
-
-  armOffsets.forEach(pos => {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 8), matMetal);
-    arm.rotation.x = Math.PI / 2;
-    arm.rotation.z = Math.atan2(pos.x, pos.z);
-    arm.position.set(pos.x / 2, 0, pos.z / 2);
-    droneVisuals.add(arm);
-
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 16), matDark);
-    motor.position.set(pos.x, 0.1, pos.z);
-    droneVisuals.add(motor);
-
-    const prop = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.02, 16), matGlass);
-    prop.position.set(pos.x, 0.2, pos.z);
-    droneVisuals.add(prop);
-    props.push(prop);
-  });
-  fleet.add(drone);
-
-  // --- 2. ROBOTIC ARM ---
-  const armBot = new THREE.Group();
-  armBot.position.set(-2.8, -1.2, 0);
-  armBot.userData = { targetX: -2.8, targetY: -1.2, isSelected: false };
-  interactableBots.push(armBot);
-
-  const aBase = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.4, 16), matDark);
-  aBase.position.y = 0.2;
-  armBot.add(aBase);
-
-  const shoulder = new THREE.Group();
-  shoulder.position.y = 0.4;
-  armBot.add(shoulder);
-
-  const sJoint = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), matMetal);
-  shoulder.add(sJoint);
-
-  const upperArm = new THREE.Group();
-  upperArm.position.y = 0;
-  shoulder.add(upperArm);
-
-  const uBone = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 0.3), matDark);
-  uBone.position.y = 0.6;
-  upperArm.add(uBone);
-
-  const elbow = new THREE.Group();
-  elbow.position.y = 1.3;
-  upperArm.add(elbow);
-
-  const eJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.4, 16), matMetal);
-  eJoint.rotation.z = Math.PI / 2;
-  elbow.add(eJoint);
-
-  const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.0, 0.25), matDark);
-  forearm.position.y = 0.5;
-  elbow.add(forearm);
-
-  // Gripper with fingers
-  const gripperBase = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.1), matCyan);
-  gripperBase.position.y = 1.05;
-  elbow.add(gripperBase);
-
-  const fingerL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.1), matCyan);
-  fingerL.position.set(-0.15, 0.15, 0);
-  gripperBase.add(fingerL);
-
-  const fingerR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.1), matCyan);
-  fingerR.position.set(0.15, 0.15, 0);
-  gripperBase.add(fingerR);
-
-  armBot.userData.fingerL = fingerL;
-  armBot.userData.fingerR = fingerR;
-  armBot.userData.coreMat = gripperBase;
-
-  fleet.add(armBot);
-
-  // --- 3. ROBOTIC DOG (Quadruped) ---
-  const dog = new THREE.Group();
-  dog.position.set(2.8, -1.5, 0.5);
-  dog.rotation.y = -Math.PI / 6;
-  dog.userData = { targetX: 2.8, targetZ: 0.5, isSelected: false };
-  interactableBots.push(dog);
-
-  const dogBody = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.4, 1.6), matDark);
-  dogBody.position.y = 0.8;
-  dog.add(dogBody);
-
-  const dogHead = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.5), matMetal);
-  dogHead.position.set(0, 1.1, 0.9);
-  dog.add(dogHead);
-
-  const dogEye = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.15), matMag);
-  dogEye.position.set(0, 1.1, 1.16);
-  dog.add(dogEye);
-  dog.userData.coreMat = dogEye;
-
-  const dogLegs = [];
-  const legPos = [
-    { x: 0.45, z: 0.6 }, { x: -0.45, z: 0.6 },
-    { x: 0.45, z: -0.6 }, { x: -0.45, z: -0.6 }
-  ];
-
-  legPos.forEach(pos => {
-    const hip = new THREE.Group();
-    hip.position.set(pos.x, 0.8, pos.z);
-
-    const hipJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 16), matMetal);
-    hipJoint.rotation.z = Math.PI / 2;
-    hip.add(hipJoint);
-
-    const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 0.15), matDark);
-    thigh.position.y = -0.3;
-    hip.add(thigh);
-
-    const knee = new THREE.Group();
-    knee.position.y = -0.6;
-    hip.add(knee);
-
-    const calf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.1), matMetal);
-    calf.position.y = -0.3;
-    knee.add(calf);
-
-    dog.add(hip);
-    dogLegs.push({ hip, knee, offset: pos.z > 0 ? 0 : Math.PI });
-  });
-  fleet.add(dog);
-
-  // --- 4. WHEELED ROVER ---
-  const rover = new THREE.Group();
-  rover.position.set(0, -1.8, 2.5);
-  rover.userData = { targetX: 0, targetZ: 2.5, isSelected: false };
-  interactableBots.push(rover);
-
-  const rChassis = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 1.4), matDark);
-  rChassis.position.y = 0.4;
-  rover.add(rChassis);
-
-  const rLidar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 16), matCyan);
-  rLidar.position.set(0, 0.7, 0);
-  rover.add(rLidar);
-  rover.userData.coreMat = rLidar;
-
-  const wheelOffsets = [
-    { x: 0.7, z: 0.5 }, { x: -0.7, z: 0.5 },
-    { x: 0.7, z: -0.5 }, { x: -0.7, z: -0.5 }
-  ];
-
-  const rWheels = [];
-  wheelOffsets.forEach(pos => {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.15, 16), matMetal);
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(pos.x, 0.25, pos.z);
-    rover.add(wheel);
-    rWheels.push(wheel);
-  });
-  fleet.add(rover);
-
-  // --- Invisible Wall Plane for 2D Screen Raycasting ---
-  const wallGeo = new THREE.PlaneGeometry(200, 200);
-  const wallMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
-  const wall = new THREE.Mesh(wallGeo, wallMat);
-  wall.position.z = 0; // Vertical wall facing camera
-  scene.add(wall);
-
-  // --- Invisible Ground Plane for X-Z Raycasting ---
-  const groundGeo = new THREE.PlaneGeometry(100, 100);
-  const groundMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
-  const ground = new THREE.Mesh(groundGeo, groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -1.8;
-  scene.add(ground);
-
-  // --- Interaction & Raycasting ---
-  const raycaster = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  let selectedRobot = null;
-
-  container.addEventListener('click', (e) => {
-    const rect = container.getBoundingClientRect();
-    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(mouse, camera);
-
-    // Check if we clicked a robot
-    const intersectsBots = raycaster.intersectObjects(interactableBots, true);
-
-    if (intersectsBots.length > 0) {
-      let obj = intersectsBots[0].object;
-      while (obj && !interactableBots.includes(obj)) {
-        obj = obj.parent;
-      }
-      if (obj) {
-        if (selectedRobot && selectedRobot.userData.coreMat) {
-          selectedRobot.userData.coreMat.material = (selectedRobot === dog) ? matMag : matCyan;
-        }
-        selectedRobot = obj;
-        if (selectedRobot.userData.coreMat) {
-          selectedRobot.userData.coreMat.material = matSelect;
-        }
-        return;
-      }
-    }
-
-    // Move selected robot
-    if (selectedRobot) {
-      if (selectedRobot === dog || selectedRobot === rover) {
-        const intersectsGround = raycaster.intersectObject(ground);
-        if (intersectsGround.length > 0) {
-          const point = intersectsGround[0].point;
-          selectedRobot.userData.targetX = point.x;
-          selectedRobot.userData.targetZ = point.z;
-        }
-      } else {
-        const intersectsWall = raycaster.intersectObject(wall);
-        if (intersectsWall.length > 0) {
-          const point = intersectsWall[0].point;
-          selectedRobot.userData.targetX = point.x;
-          selectedRobot.userData.targetY = point.y;
-        }
-      }
-    }
-  });
-
-  // --- Animation ---
-  let mouseX = 0, mouseY = 0;
-  document.addEventListener('mousemove', e => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-  });
-
-  function animateFleet() {
-    requestAnimationFrame(animateFleet);
-    const time = Date.now() * 0.001;
-
-    // Mouse Parallax (subtle)
-    fleet.rotation.y += (mouseX * 0.2 - fleet.rotation.y) * 0.05;
-    fleet.rotation.x += (-mouseY * 0.1 - fleet.rotation.x) * 0.05;
-
-    // Interpolate robot positions
-    interactableBots.forEach(bot => {
-      bot.position.x += (bot.userData.targetX - bot.position.x) * 0.03;
-      if (bot === dog || bot === rover) {
-        bot.position.z += (bot.userData.targetZ - bot.position.z) * 0.03;
-
-        // Face direction of movement (3D angle)
-        const dx = bot.userData.targetX - bot.position.x;
-        const dz = bot.userData.targetZ - bot.position.z;
-        if (Math.abs(dx) > 0.01 || Math.abs(dz) > 0.01) {
-          const targetAngle = Math.atan2(dx, dz);
-          let diff = targetAngle - bot.rotation.y;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          bot.rotation.y += diff * 0.05;
-        }
-      } else {
-        bot.position.y += (bot.userData.targetY - bot.position.y) * 0.03;
-
-        // Face direction of movement (Left/Right)
-        const dx = bot.userData.targetX - bot.position.x;
-        if (Math.abs(dx) > 0.1) {
-          const targetAngle = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
-          let diff = targetAngle - bot.rotation.y;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          bot.rotation.y += diff * 0.05;
-        } else {
-          // Return to front-facing if idle
-          let diff = 0 - bot.rotation.y;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          bot.rotation.y += diff * 0.05;
-        }
-      }
-    });
-
-    // Drone Animation
-    droneVisuals.position.y = Math.sin(time * 2) * 0.2; // Hover effect on visuals only
-    droneVisuals.rotation.z = Math.sin(time * 1.5) * 0.05;
-    droneVisuals.rotation.x = Math.cos(time * 1.2) * 0.05;
-    props.forEach((prop, i) => {
-      prop.rotation.y += (i % 2 === 0 ? 0.3 : -0.3);
-    });
-
-    // Robotic Arm Animation
-    shoulder.rotation.y = Math.sin(time * 0.8) * 1.5;
-    upperArm.rotation.x = Math.sin(time * 1.2) * 0.5 + 0.5;
-    elbow.rotation.x = Math.cos(time * 1.2) * 0.8 - 0.5;
-
-    // Gripper fingers open and close
-    const fingerOffset = 0.15 + Math.sin(time * 2) * 0.05;
-    armBot.userData.fingerL.position.x = -fingerOffset;
-    armBot.userData.fingerR.position.x = fingerOffset;
-
-    // Robotic Dog Walk Animation
-    const isDogMoving = Math.abs(dog.userData.targetX - dog.position.x) > 0.1 || Math.abs(dog.userData.targetZ - dog.position.z) > 0.1;
-    dogLegs.forEach(leg => {
-      if (isDogMoving) {
-        leg.hip.rotation.x = Math.sin(time * 12 + leg.offset) * 0.5;
-        leg.knee.rotation.x = Math.sin(time * 12 + leg.offset) * 0.5 + 0.2;
-      } else {
-        leg.hip.rotation.x = Math.sin(time * 2 + leg.offset) * 0.1;
-        leg.knee.rotation.x = Math.sin(time * 2 + leg.offset) * 0.1 + 0.2;
-      }
-    });
-
-    // Rover Animation
-    rLidar.rotation.y -= 0.1;
-    const isRoverMoving = Math.abs(rover.userData.targetX - rover.position.x) > 0.1 || Math.abs(rover.userData.targetZ - rover.position.z) > 0.1;
-    if (isRoverMoving) {
-      rWheels.forEach(w => w.rotation.x += 0.25);
-    }
-
-    renderer.render(scene, camera);
-  }
-  animateFleet();
-
-  function onResize() {
-    const w = getW(), h = getH();
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  }
-  window.addEventListener('resize', onResize);
-}
-
-// ===== CUSTOM CURSOR =====
-function initCursor() {
-  const cursor = document.createElement('div'); cursor.className = 'cursor';
-  const dot = document.createElement('div'); dot.className = 'cursor-dot';
-  document.body.appendChild(cursor); document.body.appendChild(dot);
-  let cx = 0, cy = 0, dx = 0, dy = 0;
-  document.addEventListener('mousemove', e => { dx = e.clientX; dy = e.clientY; });
-  document.addEventListener('mousedown', () => cursor.classList.add('clicking'));
-  document.addEventListener('mouseup', () => cursor.classList.remove('clicking'));
-  (function moveCursor() {
-    cx += (dx - cx) * 0.15; cy += (dy - cy) * 0.15;
-    cursor.style.left = cx - 11 + 'px'; cursor.style.top = cy - 11 + 'px';
-    dot.style.left = dx - 2.5 + 'px'; dot.style.top = dy - 2.5 + 'px';
-    requestAnimationFrame(moveCursor);
-  })();
-  document.querySelectorAll('a,button,.pcard,.filt-btn,.cert-link,.plink,.btn-p,.btn-o,.gpill').forEach(el => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
-    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
-  });
-}
-
-// ===== LOADER =====
-function initLoader() {
-  const loader = document.getElementById('loader');
-  const fill = document.getElementById('loader-fill');
-  const log = document.getElementById('loader-log');
-  const percentEl = document.getElementById('loaderPercent');
-  const logs = [
-    'Initializing neural interface...',
-    'Loading sensor arrays...',
-    'Calibrating servo motors...',
-    'Establishing MAVLink connection...',
-    'Compiling ROS2 nodes...',
-    'Mapping environment...',
-    'All systems nominal.'
-  ];
-  let progress = 0;
-  let logIdx = 0;
-  const interval = setInterval(() => {
-    progress += Math.random() * 14 + 4;
-    if (progress > 100) progress = 100;
-    fill.style.width = progress + '%';
-    if (percentEl) percentEl.textContent = Math.floor(progress) + '%';
-    if (logIdx < logs.length && progress > (logIdx + 1) * 14) {
-      if (log) log.textContent = logs[logIdx]; logIdx++;
-    }
-    if (progress >= 100) {
-      clearInterval(interval);
-      if (log) log.textContent = 'All systems nominal.';
-      if (percentEl) percentEl.textContent = '100%';
-      setTimeout(() => {
-        loader.classList.add('hidden');
-        // Support hash routing on initial load
-        const hash = window.location.hash.replace('#', '');
-        const validPages = ['home','about','projects','experience','achievements','contact'];
-        navigateTo(validPages.includes(hash) ? hash : 'home');
-      }, 500);
-    }
-  }, 180);
-}
-
-// ===== PAGE NAVIGATION =====
-let currentPage = null;
-function navigateTo(pageId) {
-  if (!pageId) return;
-  const target = document.getElementById(pageId);
-  if (!target) return;
-  const pages = document.querySelectorAll('.page');
-  pages.forEach(p => { p.classList.remove('active'); p.style.display = 'none'; });
-  target.style.display = 'block';
-  void target.offsetHeight;
-  target.classList.add('active');
-  window.scrollTo(0, 0);
-
-  // Update URL hash for deep-linking & browser back support
-  if (history.replaceState) {
-    history.replaceState(null, '', pageId === 'home' ? window.location.pathname : '#' + pageId);
-  }
-
-  // Close mobile navigation drawer if active
-  const navToggle = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
-  if (navToggle) navToggle.classList.remove('active');
-  if (navLinks) navLinks.classList.remove('open');
-
-  // Dispatch resize so canvases reinitialize buffers correctly
-  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 50);
-
-  target.querySelectorAll('.fade-up').forEach(el => {
-    el.classList.remove('vis');
-    obs.observe(el);
-  });
-
-  currentPage = pageId;
-  document.querySelectorAll('.nav-links a').forEach(a => {
-    a.classList.toggle('active', a.dataset.page === pageId);
-  });
-  if (typeof unlockSectionBadge === 'function' && pageId !== 'home') {
-    unlockSectionBadge(pageId);
-  }
-}
-
-// Browser back/forward button support
-window.addEventListener('popstate', () => {
-  const hash = window.location.hash.replace('#', '');
-  const validPages = ['home','about','projects','experience','achievements','contact'];
-  navigateTo(validPages.includes(hash) ? hash : 'home');
-});
-
-// ===== SCROLL OBSERVER =====
-const obs = new IntersectionObserver((entries) => {
-  entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('vis'), i * 90); });
-}, { threshold: .08 });
-
-// ===== INIT =====
-document.addEventListener('DOMContentLoaded', () => {
-  // Particles
-  const pCanvas = document.getElementById('particles');
-  if (pCanvas) new ParticleSystem(pCanvas);
-
-  // Loader
-  initLoader();
-
-  // 3D Robot
-  if (typeof THREE !== 'undefined') initRobot();
-
-  // Cursor (only desktop)
-  if (window.innerWidth > 900) initCursor();
-
-  // Skills Knowledge Graph
-  initSkillsGraph();
-
-  // Mobile Navigation Toggle
-  const navToggle = document.getElementById('navToggle');
-  const navLinks = document.getElementById('navLinks');
-  if (navToggle && navLinks) {
-    navToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navToggle.classList.toggle('active');
-      navLinks.classList.toggle('open');
-    });
-    document.addEventListener('click', (e) => {
-      if (!navToggle.contains(e.target) && !navLinks.contains(e.target)) {
-        navToggle.classList.remove('active');
-        navLinks.classList.remove('open');
-      }
-    });
-  }
-
-  // Nav clicks
-  document.querySelectorAll('.nav-links a[data-page]').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      navigateTo(link.dataset.page);
-      if (typeof awardPoints === 'function') awardPoints(20, `Navigated to ${link.dataset.page}`);
-    });
-  });
-
-  // Logo click -> home
-  document.querySelector('.nav-logo').addEventListener('click', e => {
-    e.preventDefault();
-    navigateTo('home');
-  });
-
-  // Hero CTA buttons that navigate
-  document.querySelectorAll('[data-nav]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      navigateTo(btn.dataset.nav);
-    });
-  });
-
-
-
-  // Project filter
-  document.querySelectorAll('.filt-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filt-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const f = btn.dataset.filter;
-      document.querySelectorAll('.pcard').forEach(card => {
-        if (f === 'all' || card.dataset.cats.includes(f)) {
-          card.style.display = '';
-          setTimeout(() => card.style.opacity = '1', 10);
-        } else {
-          card.style.opacity = '0';
-          setTimeout(() => card.style.display = 'none', 300);
-        }
-      });
-      if (typeof awardPoints === 'function') awardPoints(5, 'Filter used');
-    });
-  });
-
-  // 3D tilt on project cards
-  document.querySelectorAll('.pcard').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)`;
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(800px) rotateY(0) rotateX(0)';
-    });
-  });
-
-  // Project links XP
-  document.querySelectorAll('.plink').forEach(link => {
-    link.addEventListener('click', () => {
-      if (typeof awardPoints === 'function') awardPoints(10, 'Project exploration');
-    });
-  });
-});
-
-// ===== GAMIFICATION =====
-const gameState = { score: 0, completed: new Set(), bonusUnlocked: false, steps: ['about', 'projects', 'experience', 'achievements', 'contact', 'gcs'] };
-
-function saveGameState() {
-  localStorage.setItem('portfolioGameState', JSON.stringify({ score: gameState.score, completed: [...gameState.completed], bonusUnlocked: gameState.bonusUnlocked }));
-}
-function loadGameState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('portfolioGameState'));
-    if (!saved) return;
-    if (typeof saved.score === 'number') gameState.score = saved.score;
-    if (Array.isArray(saved.completed)) saved.completed.forEach(id => gameState.completed.add(id));
-    if (saved.bonusUnlocked) gameState.bonusUnlocked = true;
-    gameState.completed.forEach(id => {
-      const el = document.querySelector(`.badge-pill[data-badge="${id}"]`);
-      if (el) { el.classList.replace('locked', 'unlocked'); el.textContent = `${el.textContent.split(' ')[0]} ✓`; }
-    });
-    if (gameState.bonusUnlocked) {
-      const bonus = document.querySelector('.badge-pill[data-badge="bonus"]');
-      if (bonus) { bonus.classList.replace('locked', 'unlocked'); bonus.textContent = 'Bonus ✓'; }
-    }
-  } catch (err) { console.warn('Game load fail', err); }
-}
-function getLevel() {
-  if (gameState.score >= 180) return 'Level 3 — Elite Pilot';
-  if (gameState.score >= 90) return 'Level 2 — Navigator';
-  return 'Level 1 — Explorer';
-}
-function updateGameUI() {
-  const s = document.getElementById('gameScore'), x = document.getElementById('gameXP'), l = document.querySelector('.game-level'), p = document.getElementById('gameProgress');
-  if (s) s.textContent = gameState.score;
-  if (x) x.textContent = `${gameState.score} XP`;
-  if (l) l.textContent = getLevel();
-  if (p) p.style.width = `${Math.min(100, Math.round((gameState.completed.size / gameState.steps.length) * 100))}%`;
-  saveGameState();
-}
-function showToast(message) {
-  const c = document.getElementById('toastContainer');
-  if (!c) return;
-  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<strong>Mission</strong> ${message}`;
-  c.appendChild(t);
-  setTimeout(() => t.style.opacity = '0', 3500);
-  setTimeout(() => t.remove(), 4000);
-}
-function awardPoints(value, event) { gameState.score += value; updateGameUI(); if (event) showToast(`+${value} XP — ${event}`); }
-function unlockSectionBadge(id) {
-  if (gameState.completed.has(id)) return;
-  gameState.completed.add(id);
-  const badge = document.querySelector(`.badge-pill[data-badge="${id}"]`);
-  if (badge) { badge.classList.replace('locked', 'unlocked'); badge.textContent = `${badge.textContent.split(' ')[0]} ✓`; }
-  awardPoints(25, `Badge unlocked: ${id}`);
-  if (gameState.completed.size === gameState.steps.length && !gameState.bonusUnlocked) {
-    gameState.bonusUnlocked = true;
-    const bonus = document.querySelector('.badge-pill[data-badge="bonus"]');
-    if (bonus) { bonus.classList.replace('locked', 'unlocked'); bonus.textContent = 'Bonus ✓'; }
-    awardPoints(50, 'Secret bonus unlocked');
-  }
-}
-loadGameState();
-setTimeout(updateGameUI, 500);
-
-// ===== INTERACTIVE SKILLS KNOWLEDGE GRAPH =====
-function initSkillsGraph() {
-  const canvas = document.getElementById('skillsGraphCanvas');
-  const container = document.getElementById('skillsGraphBox');
-  const tooltip = document.getElementById('graphTooltip');
-  if (!canvas || !container) return;
-
-  const ctx = canvas.getContext('2d');
-  let dpr = window.devicePixelRatio || 1;
-  let width = container.clientWidth || 800;
-  let height = container.clientHeight || 480;
-
-  let camera; // declared here so resize() can safely reference it
-
-  function resize() {
-    let newWidth = container.clientWidth;
-    if (newWidth === 0) return; // Ignore resize if hidden
-
-    // Auto-center camera after resize if no node is focused
-    if (camera && width !== newWidth && !focusedNode) {
-      camera.targetX = newWidth / 2;
-      camera.targetY = height / 2;
-    }
-
-    width = newWidth;
-    height = container.clientHeight || 480;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  // Categories & Config
-  const categories = {
-    prog: { label: 'LANGUAGES', color: '#00f0ff', glow: 'rgba(0, 240, 255, 0.4)' },
-    ros: { label: 'FRAMEWORKS', color: '#bf5af2', glow: 'rgba(191, 90, 242, 0.4)' },
-    uav: { label: 'UAV / DRONE', color: '#0a84ff', glow: 'rgba(10, 132, 255, 0.4)' },
-    vision: { label: 'VISION', color: '#ff2d55', glow: 'rgba(255, 45, 85, 0.4)' },
-    hw: { label: 'HARDWARE', color: '#32d74b', glow: 'rgba(50, 215, 75, 0.4)' },
-    tools: { label: 'TOOLS', color: '#ffd166', glow: 'rgba(255, 209, 102, 0.4)' }
+  scene.background = new THREE.Color(0x0d1425);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  box.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x1b2740, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.45);
+  sun.position.set(4, 9, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
+  scene.add(sun);
+
+  const mat = (color, metalness = 0.25, roughness = 0.6) => new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  const accent = mat(0x22d3ee), dark = mat(0x46546d), black = mat(0x0a0e17, 0.2, 0.8), steel = mat(0xaab6c8, 0.6, 0.4), ink = mat(0x7f8ea8);
+  const add = (parent, geo, material, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, material);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const C = (r, h, s = 24) => new THREE.CylinderGeometry(r, r, h, s);
+  const flat = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 });
+
+  // The mapped floor, its border walls and the obstacles inside it
+  const LIMX = 4.4, LIMZ = 3.2;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(LIMX * 2 + 1, LIMZ * 2 + 1), mat(0x1a2540, 0, 1));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+  const grid = new THREE.GridHelper(40, 80, 0x2b3a5c, 0x243150);
+  grid.position.y = 0.004;
+  grid.scale.set((LIMX * 2 + 1) / 40, 1, (LIMZ * 2 + 1) / 40);
+  scene.add(grid);
+  [[0, -LIMZ - 0.5, LIMX * 2 + 1.1, 0.1], [0, LIMZ + 0.5, LIMX * 2 + 1.1, 0.1], [-LIMX - 0.5, 0, 0.1, LIMZ * 2 + 1.1], [LIMX + 0.5, 0, 0.1, LIMZ * 2 + 1.1]]
+    .forEach(([x, z, w, d]) => add(scene, B(w, 0.22, d), ink, x, 0.11, z));
+  const walls = [{ x: -0.5, z: -1.3, hw: 0.9, hd: 0.14 }, { x: 1.45, z: 0.35, hw: 0.14, hd: 0.75 }, { x: -1.25, z: 0.95, hw: 0.28, hd: 0.28 }];
+  walls.forEach(w => add(scene, B(w.hw * 2, 0.45, w.hd * 2), ink, w.x, 0.225, w.z));
+
+  const marker = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.22, 32), flat(0xff5c8a));
+  marker.rotation.x = -Math.PI / 2;
+  marker.position.y = 0.05;
+  marker.visible = false;
+  scene.add(marker);
+
+  // Costmap: each obstacle grown by the selected robot's radius
+  const inflation = new THREE.Group();
+  scene.add(inflation);
+  const inflate = ({ x, z, hw = 0, hd = 0 }, r, parent) => {
+    const s = new THREE.Shape();
+    s.absarc(hw, hd, r, 0, Math.PI / 2);
+    s.absarc(-hw, hd, r, Math.PI / 2, Math.PI);
+    s.absarc(-hw, -hd, r, Math.PI, Math.PI * 1.5);
+    s.absarc(hw, -hd, r, Math.PI * 1.5, Math.PI * 2);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 8), flat(0x2dd4bf, 0.13));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.012, z);
+    parent.add(m);
+    return m;
   };
 
+  // LiDAR scan from the selected robot
+  const RAYS = 120;
+  const scanLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xff5c8a, transparent: true, opacity: 0.16 }));
+  const scanHits = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xff5c8a, size: 3.5, sizeAttenuation: false }));
+  scanLines.frustumCulled = scanHits.frustumCulled = false;
+  scene.add(scanLines, scanHits);
+
+  const bots = {};
+  const make = (id, x, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    // r: footprint radius used by the planner; gx/gz: the goal that was asked for
+    g.userData = { id, gx: x, gz: z, r: { rover: 0.82, drone: 0.62, dog: 0.72, arm: 0.48 }[id], path: [], age: 0 };
+    const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x67e8f9, dashSize: 0.18, gapSize: 0.12 }));
+    line.visible = false;
+    line.frustumCulled = false;
+    scene.add(line);
+    g.userData.line = line;
+    g.scale.setScalar(0.7);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.1, 48), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.025;
+    ring.visible = false;
+    g.add(ring);
+    g.userData.ring = ring;
+    scene.add(g);
+    return (bots[id] = g);
+  };
+
+  // Six-wheel rover
+  const rover = make('rover', 0.3, 2.1);
+  const rb = new THREE.Group(); rover.add(rb);
+  add(rb, B(1.0, 0.36, 1.3), dark, 0, 0.62, 0);
+  add(rb, B(1.04, 0.07, 1.34), accent, 0, 0.83, 0);
+  const lidar = add(rb, C(0.16, 0.16), black, 0, 0.96, -0.2);
+  add(lidar, B(0.06, 0.05, 0.2), accent, 0, 0.02, 0.09);
+  add(rb, B(0.34, 0.2, 0.14), accent, 0, 1.0, 0.45);
+  add(rb, C(0.055, 0.06), black, 0, 1.0, 0.54).rotation.x = Math.PI / 2;
+  const wheels = [];
+  [-0.72, 0, 0.72].forEach(z => [-0.68, 0.68].forEach(x => {
+    add(rb, B(0.14, 0.08, 0.5), steel, x * 0.84, 0.52, z * 0.9);
+    const w = new THREE.Group(); w.position.set(x, 0.24, z); rb.add(w);
+    add(w, C(0.24, 0.17), black).rotation.z = Math.PI / 2;
+    add(w, B(0.19, 0.08, 0.3), accent);
+    wheels.push(w);
+  }));
+
+  // Quadcopter
+  const drone = make('drone', 2.6, -2.0);
+  const air = new THREE.Group(); air.position.y = 2.1; drone.add(air);
+  add(air, B(0.55, 0.2, 0.7), dark);
+  add(air, B(0.4, 0.08, 0.5), accent, 0, 0.14, 0);
+  add(air, C(0.09, 0.14), black, 0, -0.14, 0.24);
+  const props = [];
+  [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sz]) => {
+    const arm = add(air, B(0.09, 0.07, 1.0), steel, sx * 0.34, 0, sz * 0.34);
+    arm.rotation.y = Math.atan2(sx, sz);
+    add(air, C(0.1, 0.18), black, sx * 0.68, 0.05, sz * 0.68);
+    const p = add(air, B(0.82, 0.015, 0.08), sz > 0 ? accent : steel, sx * 0.68, 0.17, sz * 0.68);
+    props.push(p);
+  });
+
+  // Quadruped
+  const dog = make('dog', 3.1, 0.8);
+  dog.rotation.y = -0.5;
+  add(dog, B(0.7, 0.34, 1.35), accent, 0, 1.02, 0);
+  add(dog, B(0.5, 0.1, 0.9), dark, 0, 1.23, 0);
+  add(dog, B(0.36, 0.3, 0.36), dark, 0, 1.18, 0.82);
+  add(dog, B(0.26, 0.08, 0.02), black, 0, 1.2, 1.01);
+  const legs = [];
+  [[0.44, 0.48], [-0.44, 0.48], [0.44, -0.48], [-0.44, -0.48]].forEach(([x, z], i) => {
+    const hip = new THREE.Group(); hip.position.set(x, 1.0, z); dog.add(hip);
+    add(hip, C(0.13, 0.18), steel).rotation.z = Math.PI / 2;
+    const thigh = new THREE.Group(); thigh.rotation.x = 0.45; hip.add(thigh);
+    add(thigh, B(0.12, 0.56, 0.16), dark, 0, -0.27, 0);
+    const knee = new THREE.Group(); knee.position.y = -0.54; knee.rotation.x = -0.9; thigh.add(knee);
+    add(knee, B(0.08, 0.54, 0.1), steel, 0, -0.27, 0);
+    add(knee, C(0.08, 0.1), black, 0, -0.53, 0);
+    legs.push({ thigh, knee, phase: i === 0 || i === 3 ? 0 : Math.PI });
+  });
+
+  // Six-axis style arm, bolted to the floor
+  const arm = make('arm', -3.2, -0.6);
+  add(arm, C(0.62, 0.16, 32), dark, 0, 0.08, 0);
+  const yaw = new THREE.Group(); yaw.position.y = 0.16; arm.add(yaw);
+  add(yaw, C(0.45, 0.36, 32), accent, 0, 0.18, 0);
+  const shoulder = new THREE.Group(); shoulder.position.y = 0.5; yaw.add(shoulder);
+  add(shoulder, C(0.25, 0.62), dark).rotation.z = Math.PI / 2;
+  add(shoulder, B(0.3, 1.35, 0.32), accent, 0, 0.68, 0);
+  const elbow = new THREE.Group(); elbow.position.y = 1.35; shoulder.add(elbow);
+  add(elbow, C(0.21, 0.52), dark).rotation.z = Math.PI / 2;
+  add(elbow, B(0.22, 1.1, 0.24), accent, 0, 0.55, 0);
+  const wrist = new THREE.Group(); wrist.position.y = 1.1; elbow.add(wrist);
+  add(wrist, C(0.14, 0.34), dark).rotation.z = Math.PI / 2;
+  add(wrist, B(0.36, 0.1, 0.18), steel, 0, 0.16, 0);
+  const fingers = [-1, 1].map(s => add(wrist, B(0.06, 0.28, 0.12), steel, s * 0.14, 0.34, 0));
+
+  // ===== Control =====
+  const keys = $$('[data-bot]'), estop = $('.estop');
+  const names = { rover: 'rover', drone: 'drone', dog: 'quadruped', arm: 'arm' };
+  let selected = 'rover', stopped = false, visible = true, t = 0, last = 0, aim = null;
+
+  const moving = [];
+  function drawInflation() {
+    inflation.children.slice().forEach(m => { inflation.remove(m); m.geometry.dispose(); });
+    moving.length = 0;
+    const me = bots[selected];
+    if (selected !== 'drone') walls.forEach(w => inflate(w, me.userData.r, inflation));
+    Object.values(bots).forEach(o => {
+      if (o === me || o === drone || (selected === 'drone' && o !== arm)) return;
+      moving.push([inflate(o.position, o.userData.r + me.userData.r, inflation), o]);
+    });
+  }
+
+  function scan() {
+    const from = bots[selected === 'arm' ? 'rover' : selected].position, lines = [], hits = [];
+    const boxes = [...walls, ...[rover, dog, arm].filter(o => o.position !== from).map(o => ({ x: o.position.x, z: o.position.z, hw: o.userData.r * 0.6, hd: o.userData.r * 0.6 }))];
+    for (let i = 0; i < RAYS; i++) {
+      const ang = i / RAYS * Math.PI * 2, dx = Math.cos(ang) || 1e-6, dz = Math.sin(ang) || 1e-6;
+      // Start at the border walls, then shorten to the nearest box hit (slab test)
+      let d = Math.min(((dx > 0 ? LIMX + 0.45 : -LIMX - 0.45) - from.x) / dx, ((dz > 0 ? LIMZ + 0.45 : -LIMZ - 0.45) - from.z) / dz);
+      boxes.forEach(b => {
+        const tx1 = (b.x - b.hw - from.x) / dx, tx2 = (b.x + b.hw - from.x) / dx, tz1 = (b.z - b.hd - from.z) / dz, tz2 = (b.z + b.hd - from.z) / dz;
+        const near = Math.max(Math.min(tx1, tx2), Math.min(tz1, tz2)), far = Math.min(Math.max(tx1, tx2), Math.max(tz1, tz2));
+        if (near > 0 && near <= far && near < d) d = near;
+      });
+      const x = from.x + dx * d, z = from.z + dz * d;
+      lines.push(from.x, 0.2, from.z, x, 0.2, z);
+      hits.push(x, 0.24, z);
+    }
+    scanLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+    scanHits.geometry.setAttribute('position', new THREE.Float32BufferAttribute(hits, 3));
+  }
+
+  // Map layer toggles
+  const layers = { costmap: true, path: true, scan: true };
+  $$('[data-layer]').forEach(btn => btn.addEventListener('click', () => {
+    const on = !layers[btn.dataset.layer];
+    layers[btn.dataset.layer] = on;
+    btn.setAttribute('aria-pressed', String(on));
+    inflation.visible = layers.costmap;
+    scanLines.visible = scanHits.visible = layers.scan;
+  }));
+
+  // Auto patrol: idle robots pick their own goals
+  const patrol = $('#patrol');
+  let patrolling = false;
+  patrol.addEventListener('click', () => {
+    patrolling = !patrolling;
+    patrol.setAttribute('aria-pressed', String(patrolling));
+    if (patrolling) status.textContent = 'Auto patrol on: each robot picks goals and plans its own route.';
+  });
+  const wander = () => [rover, dog, drone].forEach(bot => {
+    const u = bot.userData;
+    u.idle = travelling(bot) && u.path.length ? 0 : (u.idle || 0) + 1;
+    if (u.idle < 30) return;
+    Object.assign(u, { gx: (Math.random() * 2 - 1) * LIMX, gz: (Math.random() * 2 - 1) * LIMZ, path: [], age: 0, idle: 0 });
+  });
+
+  function select(id) {
+    selected = id;
+    Object.values(bots).forEach(b => b.userData.ring.visible = b.userData.id === id);
+    press(keys, keys.find(k => k.dataset.bot === id));
+    status.textContent = stopped ? 'E-stop engaged. Press it again to resume.'
+      : id === 'arm' ? 'The arm is bolted down. Click the map to make it reach there.'
+      : `Click the map to set a goal for the ${names[id]}.`;
+    drawInflation();
+  }
+  keys.forEach(k => k.addEventListener('click', () => select(k.dataset.bot)));
+  estop.addEventListener('click', () => {
+    stopped = !stopped;
+    estop.setAttribute('aria-pressed', String(stopped));
+    select(selected);
+  });
+
+  const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  renderer.domElement.addEventListener('click', e => {
+    if (travelled >= 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(Object.values(bots), true).find(h => h.object.isMesh && h.object.geometry.type !== 'RingGeometry');
+    if (hit) {
+      let o = hit.object;
+      while (!o.userData.id) o = o.parent;
+      return select(o.userData.id);
+    }
+    const ground = ray.intersectObject(floor)[0];
+    if (!ground || stopped) return;
+    const x = THREE.MathUtils.clamp(ground.point.x, -LIMX, LIMX), z = THREE.MathUtils.clamp(ground.point.z, -LIMZ, LIMZ);
+    marker.position.set(x, 0.03, z);
+    marker.visible = true;
+    if (selected === 'arm') aim = { x, z };
+    else Object.assign(bots[selected].userData, { gx: x, gz: z, path: [], age: 0 });
+    status.textContent = `${selected === 'arm' ? 'Arm reaching to' : names[selected][0].toUpperCase() + names[selected].slice(1) + ' planning a route to'} x ${x.toFixed(1)}, y ${(-z).toFixed(1)}.`;
+  });
+
+  const turn = (obj, target, k) => {
+    const d = Math.atan2(Math.sin(target - obj.rotation.y), Math.cos(target - obj.rotation.y));
+    obj.rotation.y += d * k;
+  };
+  // ===== Path planning: A* on a floor grid, replanned as the other robots move =====
+  const CELL = 0.2, NX = Math.round(2 * LIMX / CELL) + 1, NZ = Math.round(2 * LIMZ / CELL) + 1;
+  const cx = i => -LIMX + i * CELL, cz = j => -LIMZ + j * CELL;
+  const gap = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
+
+  // What this robot has to go around. The drone flies over the ground robots, not over the raised arm.
+  const obstaclesFor = bot => Object.values(bots)
+    .filter(o => o !== bot && o !== drone && (bot !== drone || o === arm))
+    .map(o => ({ x: o.position.x, z: o.position.z, hw: 0, hd: 0, r: o.userData.r + bot.userData.r }))
+    .concat(bot === drone ? [] : walls.map(w => ({ ...w, r: bot.userData.r })));
+  const away = (x, z, o) => Math.hypot(Math.max(Math.abs(x - o.x) - o.hw, 0), Math.max(Math.abs(z - o.z) - o.hd, 0));
+  const free = (x, z, obs) => obs.every(o => away(x, z, o) >= o.r + 0.06);
+  const clearLine = (x1, z1, x2, z2, obs) => {
+    const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.1);
+    for (let k = 1; k <= n; k++) if (!free(x1 + (x2 - x1) * k / n, z1 + (z2 - z1) * k / n, obs)) return false;
+    return true;
+  };
+
+  function plan(bot) {
+    const { gx, gz } = bot.userData, obs = obstaclesFor(bot), from = bot.position;
+    // If the goal is occupied, aim for the closest free spot to it
+    let goal = { x: gx, z: gz };
+    if (!free(gx, gz, obs)) {
+      let best = Infinity;
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
+        const d = Math.hypot(cx(i) - gx, cz(j) - gz);
+        if (d < best && free(cx(i), cz(j), obs)) { best = d; goal = { x: cx(i), z: cz(j) }; }
+      }
+    }
+    if (clearLine(from.x, from.z, goal.x, goal.z, obs)) return [goal];
+
+    const id = (i, j) => i + j * NX;
+    const si = Math.round((from.x + LIMX) / CELL), sj = Math.round((from.z + LIMZ) / CELL);
+    const h = (i, j) => Math.hypot(cx(i) - goal.x, cz(j) - goal.z);
+    const cost = new Map([[id(si, sj), 0]]), prev = new Map(), open = [{ i: si, j: sj, f: h(si, sj) }];
+    let end = null, closest = h(si, sj);
+    while (open.length) {
+      let k = 0;
+      for (let n = 1; n < open.length; n++) if (open[n].f < open[k].f) k = n;
+      const { i, j } = open.splice(k, 1)[0];
+      if (h(i, j) < closest) { closest = h(i, j); end = id(i, j); }
+      if (closest < CELL) break;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        const a = i + di, b = j + dj;
+        if ((!di && !dj) || a < 0 || b < 0 || a >= NX || b >= NZ || !free(cx(a), cz(b), obs)) continue;
+        const c = cost.get(id(i, j)) + Math.hypot(di, dj) * CELL;
+        if (c < (cost.get(id(a, b)) ?? Infinity)) {
+          cost.set(id(a, b), c);
+          prev.set(id(a, b), id(i, j));
+          open.push({ i: a, j: b, f: c + h(a, b) });
+        }
+      }
+    }
+    if (end === null) return [];
+    const cells = [];
+    for (let n = end; n !== undefined && n !== id(si, sj); n = prev.get(n)) cells.unshift({ x: cx(n % NX), z: cz(Math.floor(n / NX)) });
+    if (closest < CELL) cells.push(goal);
+    // Straighten the grid path
+    const path = [];
+    let at = from, n = 0;
+    while (n < cells.length) {
+      let far = cells.length - 1;
+      while (far > n && !clearLine(at.x, at.z, cells[far].x, cells[far].z, obs)) far--;
+      at = cells[far];
+      path.push(at);
+      n = far + 1;
+    }
+    return path;
+  }
+
+  const travelling = bot => gap(bot.position, { x: bot.userData.gx, z: bot.userData.gz }) > 0.05;
+
+  // Returns true while the robot is moving
+  function drive(bot, speed, dt) {
+    const u = bot.userData;
+    u.age -= dt;
+    if (!travelling(bot)) { u.line.visible = false; return false; }
+    if (u.age <= 0 || !u.path.length) { u.path = plan(bot); u.age = 0.2; }
+    while (u.path.length && gap(bot.position, u.path[0]) < 0.04) u.path.shift();
+    const next = u.path[0];
+    if (!next) { u.line.visible = false; return false; }
+    const d = gap(bot.position, next), s = Math.min(d, speed * dt);
+    const x = bot.position.x + (next.x - bot.position.x) / d * s, z = bot.position.z + (next.z - bot.position.z) / d * s;
+    // Hard stop: never move deeper into another footprint
+    if (obstaclesFor(bot).some(o => { const now = away(x, z, o); return now < o.r && now < away(bot.position.x, bot.position.z, o); })) {
+      u.age = 0;
+      return false;
+    }
+    turn(bot, Math.atan2(x - bot.position.x, z - bot.position.z), Math.min(1, dt * 10));
+    bot.position.x = x;
+    bot.position.z = z;
+    u.line.geometry.setFromPoints([bot.position, ...u.path].map(p => new THREE.Vector3(p.x, 0.04, p.z)));
+    u.line.computeLineDistances();
+    u.line.visible = layers.path;
+    return true;
+  }
+
+  function step(dt) {
+    t += dt;
+    if (drive(rover, 1.8, dt)) wheels.forEach(w => w.rotation.x += dt * 8);
+    drive(drone, 2.4, dt);
+    const walking = drive(dog, 1.4, dt);
+    legs.forEach(l => {
+      const s = walking ? Math.sin(t * 10 + l.phase) : 0;
+      l.thigh.rotation.x = 0.45 + s * 0.35;
+      l.knee.rotation.x = -0.9 - Math.max(0, s) * 0.4;
+    });
+    air.position.y = 2.1 + Math.sin(t * 2) * 0.12;
+    props.forEach((p, i) => p.rotation.y += dt * (i % 2 ? 28 : -28));
+    lidar.rotation.y -= dt * 5;
+    // Speed and separation monitoring: the arm stands upright while any robot is inside its reach
+    const crowded = [rover, dog, drone].some(b => gap(b.position, arm.position) < 2.0);
+    let pose;
+    if (crowded) pose = [0, 0.3];
+    else if (aim) { turn(yaw, Math.atan2(aim.x - arm.position.x, aim.z - arm.position.z), dt * 4); pose = [0.85, 1.25]; }
+    else { yaw.rotation.y = 0.9 + Math.sin(t * 0.6) * 0.7; pose = [0.35 + Math.sin(t * 0.9) * 0.2, 1.1 + Math.cos(t * 0.9) * 0.3]; }
+    const k = Math.min(1, dt * (crowded ? 8 : 3));
+    shoulder.rotation.x += (pose[0] - shoulder.rotation.x) * k;
+    elbow.rotation.x += (pose[1] - elbow.rotation.x) * k;
+    wrist.rotation.x = 0.6;
+    fingers.forEach((f, i) => f.position.x = (i ? 1 : -1) * (0.12 + Math.sin(t * 2) * 0.04));
+  }
+
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    aimCamera();
+  }
+
+  // ===== View: rotate, tilt, pan, zoom =====
+  const HOME = { x: 0, z: 0.25, dist: 12.7, turn: 0, tilt: 0.49 };
+  const view = { ...HOME };
+  const limit = THREE.MathUtils.clamp;
+  function aimCamera() {
+    view.dist = limit(view.dist, 4, 24);
+    view.tilt = limit(view.tilt, 0.02, 1.35); // 0 looks straight down
+    view.x = limit(view.x, -LIMX, LIMX);
+    view.z = limit(view.z, -LIMZ, LIMZ);
+    // Pull back on narrow frames so the whole map stays in view
+    const r = view.dist * Math.max(1, 1.4 / camera.aspect);
+    camera.position.set(view.x + r * Math.sin(view.tilt) * Math.sin(view.turn), r * Math.cos(view.tilt), view.z + r * Math.sin(view.tilt) * Math.cos(view.turn));
+    camera.lookAt(view.x, 0, view.z);
+  }
+  function panBy(dx, dy) {
+    const k = view.dist / box.clientHeight * 0.8, c = Math.cos(view.turn), s = Math.sin(view.turn);
+    view.x -= (dx * c + dy * s) * k;
+    view.z -= (dy * c - dx * s) * k;
+  }
+
+  const canvas = renderer.domElement, fingers2 = new Map();
+  let travelled = 0, panning = false, spread = 0;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    if (!fingers2.size) travelled = 0;
+    fingers2.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    panning = e.button === 1 || e.button === 2 || e.shiftKey;
+    spread = 0;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    const last = fingers2.get(e.pointerId);
+    if (!last) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    fingers2.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    travelled += Math.abs(dx) + Math.abs(dy);
+    if (travelled < 5) return;
+    box.classList.add('dragging');
+    if (fingers2.size > 1) {
+      // Two fingers: pinch to zoom, move together to pan
+      const [a, b] = [...fingers2.values()], now = Math.hypot(a.x - b.x, a.y - b.y);
+      if (spread) view.dist *= spread / now;
+      spread = now;
+      panBy(dx / 2, dy / 2);
+    } else if (panning) panBy(dx, dy);
+    else { view.turn -= dx * 0.008; view.tilt -= dy * 0.006; }
+    aimCamera();
+  });
+  ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, e => {
+    fingers2.delete(e.pointerId);
+    spread = 0;
+    if (!fingers2.size) box.classList.remove('dragging');
+  }));
+  // The page keeps scrolling once the zoom limit is reached
+  canvas.addEventListener('wheel', e => {
+    const before = view.dist;
+    view.dist = limit(view.dist * Math.exp(e.deltaY * 0.0012), 4, 24);
+    if (view.dist === before) return;
+    e.preventDefault();
+    aimCamera();
+  }, { passive: false });
+
+  $$('[data-cam]').forEach(btn => btn.addEventListener('click', () => {
+    const act = btn.dataset.cam;
+    if (act === 'in') view.dist *= 0.8;
+    if (act === 'out') view.dist *= 1.25;
+    if (act === 'rotate') view.turn += Math.PI / 4;
+    if (act === 'tilt') view.tilt = view.tilt > 1 ? 0.02 : view.tilt > 0.4 ? 1.1 : 0.49;
+    if (act === 'reset') Object.assign(view, HOME);
+    aimCamera();
+  }));
+  new ResizeObserver(resize).observe(box);
+  new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(box);
+
+  select('rover');
+  step(0.016);
+  renderer.setAnimationLoop(now => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!visible) return;
+    if (patrolling && !stopped) wander();
+    moving.forEach(([m, o]) => m.position.set(o.position.x, 0.012, o.position.z));
+    Object.values(bots).forEach(b => { if (!layers.path) b.userData.line.visible = false; });
+    const commanded = [rover, dog, drone].some(travelling) || aim;
+    if (!stopped && (!reduceMotion || commanded || patrolling)) step(dt);
+    if (layers.scan) scan();
+    renderer.render(scene, camera);
+  });
+}
+
+// ===== SKILL GRAPH (SVG: the viewBox is computed from the nodes, so it always fits) =====
+function initSkillsGraph() {
+  const svg = $('#skillsGraph');
+  if (!svg) return;
+  const categories = {
+    vision: { label: 'Perception', color: '#ff7aa2' },
+    ros: { label: 'Autonomy', color: '#22d3ee' },
+    uav: { label: 'Flight', color: '#a78bfa' },
+    hw: { label: 'Hardware', color: '#34d399' },
+    prog: { label: 'Languages', color: '#fbbf24' },
+    tools: { label: 'Tools', color: '#94a3b8' }
+  };
   const rawSkills = [
     // LANGUAGES
     { label: 'Python', cat: 'prog', level: 'AI, ROS 2 & Autonomy Scripting' },
@@ -840,558 +730,157 @@ function initSkillsGraph() {
     { label: 'Git', cat: 'tools', level: 'Version Control System' },
     { label: 'Linux (Ubuntu 22.04)', cat: 'tools', level: 'Primary Operating System' }
   ];
+  const text = $('#skillText');
+  text.innerHTML = Object.entries(categories).map(([k, c]) => `<dt>${c.label}</dt><dd>${rawSkills.filter(s => s.cat === k).map(s => s.label).join(', ')}</dd>`).join('');
 
-  // Build Graph Nodes & Links
-  const nodes = [];
-  const links = [];
-  const nodeMap = {};
-
-  const centerX = width / 2;
-  const centerY = height / 2;
-
-  // Central Node
-  const centralNode = {
-    id: 'central_node',
-    label: 'Robotics Skills',
-    cat: 'all',
-    isCentral: true,
-    r: 45,
-    x: centerX,
-    y: centerY,
-    vx: 0,
-    vy: 0,
-    color: '#0077B6',
-    subCount: 0
+  const NS = 'http://www.w3.org/2000/svg', info = $('#graphInfo'), help = info.textContent;
+  const make = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    parent.appendChild(el);
+    return el;
   };
-  nodes.push(centralNode);
-  nodeMap[centralNode.id] = centralNode;
+  const ruler = document.createElement('canvas').getContext('2d');
+  const widthOf = (label, size) => { ruler.font = `700 ${size}px Barlow`; return ruler.measureText(label).width + 26; };
 
-  const catKeys = Object.keys(categories);
-  const totalCat = catKeys.length;
-  const hubRadius = 160;
+  let nodes = [], links = [], boxes = {}, view, home, cols = 0, anim = 0, active = 'all';
 
-  catKeys.forEach((key, idx) => {
-    const angle = (idx / totalCat) * Math.PI * 2 - Math.PI / 2;
-    const cat = categories[key];
-    const hubNode = {
-      id: `hub_${key}`,
-      label: cat.label,
-      cat: key,
-      isHub: true,
-      r: 35,
-      x: centerX + Math.cos(angle) * hubRadius + (Math.random() - 0.5) * 20,
-      y: centerY + Math.sin(angle) * hubRadius + (Math.random() - 0.5) * 20,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      color: cat.color,
-      subCount: 0
+  function addNode(label, cat, x, y, size, kind, level) {
+    const color = cat ? categories[cat].color : '#e6edf5';
+    const w = widthOf(label, size), h = size + 18;
+    const g = make('g', { class: `node ${kind}`, tabindex: 0 }, svg);
+    make('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, fill: kind === 'leaf' ? '#121a2b' : color, stroke: color, 'stroke-width': 2 }, g);
+    make('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': size, fill: kind === 'leaf' ? '#e6edf5' : '#07101c' }, g).textContent = label;
+    const node = { g, x, y, ox: x, oy: y, cat, w, label, level };
+    nodes.push(node);
+    return node;
+  }
+  const addLink = (a, b, cat) => links.push({ a, b, el: make('path', { fill: 'none', stroke: categories[cat].color, 'stroke-width': 1.5, 'data-cat': cat }, svg) });
+  const underlay = () => links.forEach(l => svg.prepend(l.el));
+  function place() {
+    nodes.forEach(n => n.g.setAttribute('transform', `translate(${n.x} ${n.y})`));
+    links.forEach(({ a, b, el }) => el.setAttribute('d', `M${a.x} ${a.y}C${a.x} ${(a.y + b.y) / 2} ${b.x} ${(a.y + b.y) / 2} ${b.x} ${b.y}`));
+  }
+
+  // One column per group on wide screens, fewer as the box narrows
+  function build() {
+    const next = svg.clientWidth >= 900 ? 3 : svg.clientWidth >= 560 ? 2 : 1;
+    if (next === cols) return;
+    cols = next;
+    svg.replaceChildren();
+    nodes = []; links = []; boxes = {};
+    const CW = 400, ROW = 40, total = cols * CW;
+    const heights = new Array(cols).fill(110), pending = [];
+    Object.entries(categories).forEach(([cat, c]) => {
+      // Flow the skills into centred rows
+      const rows = [[]];
+      let used = 0;
+      rawSkills.filter(s => s.cat === cat).forEach(s => {
+        const w = widthOf(s.label, 14) + 8;
+        if (used + w > CW - 30 && rows.at(-1).length) { rows.push([]); used = 0; }
+        rows.at(-1).push({ ...s, w });
+        used += w;
+      });
+      const col = heights.indexOf(Math.min(...heights)), top = heights[col], x = col * CW + CW / 2;
+      const h = 60 + rows.length * ROW;
+      boxes[cat] = { x: col * CW, y: top - 30, w: CW, h: h + 20 };
+      heights[col] += h + 44;
+      pending.push({ cat, label: c.label, x, top, rows });
+    });
+    // Links first so that nodes sit on top of them
+    const root = { x: total / 2, y: 26 };
+    pending.forEach(p => {
+      p.hubAt = { x: p.x, y: p.top };
+      addLink(root, p.hubAt, p.cat);
+    });
+    pending.forEach(p => {
+      const hub = addNode(p.label, p.cat, p.x, p.top, 18, 'hub');
+      links.find(l => l.b === p.hubAt).b = hub;
+      p.rows.forEach((row, r) => {
+        let at = p.x - row.reduce((sum, s) => sum + s.w, 0) / 2;
+        row.forEach(s => {
+          const leaf = addNode(s.label, p.cat, at + s.w / 2, p.top + 52 + r * ROW, 14, 'leaf', s.level);
+          addLink(hub, leaf, p.cat);
+          at += s.w;
+        });
+      });
+    });
+    const top = addNode('Autonomous robotics', null, root.x, root.y, 20, 'root');
+    links.forEach(l => { if (l.a === root) l.a = top; });
+    links.forEach(l => l.el.setAttribute('stroke-opacity', l.a === top ? 0.5 : 0.22));
+    home = { x: -20, y: -16, w: total + 40, h: Math.max(...heights) - 10 };
+    nodes.forEach(wire);
+    underlay();
+    place();
+    show(active, false);
+  }
+
+  function setView(v) {
+    view = v;
+    svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+  }
+  function go(to, animate = true) {
+    cancelAnimationFrame(anim);
+    if (!animate || reduceMotion || !view) return setView({ ...to });
+    const from = { ...view }, start = performance.now();
+    const tick = now => {
+      const k = 1 - Math.pow(1 - Math.min(1, (now - start) / 450), 4);
+      setView({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k });
+      if (k < 1) anim = requestAnimationFrame(tick);
     };
-    nodes.push(hubNode);
-    nodeMap[hubNode.id] = hubNode;
+    anim = requestAnimationFrame(tick);
+  }
+  function show(cat, animate = true) {
+    active = cat;
+    svg.style.aspectRatio = `${home.w} / ${home.h}`;
+    go(cat === 'all' ? home : boxes[cat], animate);
+    nodes.forEach(n => n.g.classList.toggle('dim', cat !== 'all' && n.cat !== cat));
+    press($$('#graphFilterPills [data-cat]'), $(`#graphFilterPills [data-cat="${cat}"]`));
+  }
+  const zoom = f => go({ x: view.x + view.w * (1 - f) / 2, y: view.y + view.h * (1 - f) / 2, w: view.w * f, h: view.h * f });
 
-    // Link Central to Hub
-    links.push({
-      source: centralNode,
-      target: hubNode,
-      length: 160 + Math.random() * 20,
-      label: 'HAS CATEGORY',
-      k: 0.02
+  function wire(n) {
+    const describe = () => info.textContent = n.level ? `${n.label}: ${n.level}` : n.label;
+    n.g.addEventListener('pointerenter', describe);
+    n.g.addEventListener('focus', describe);
+    n.g.addEventListener('pointerleave', () => info.textContent = help);
+    let grab = null, moved = false;
+    const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    n.g.addEventListener('pointerdown', e => {
+      moved = false;
+      describe();
+      if (e.pointerType === 'touch') return;
+      const p = point(e);
+      grab = { dx: n.x - p.x, dy: n.y - p.y, px: p.x, py: p.y };
+      n.g.setPointerCapture(e.pointerId);
     });
-  });
-
-  rawSkills.forEach((skill, idx) => {
-    const hub = nodeMap[`hub_${skill.cat}`];
-    const cat = categories[skill.cat];
-    const offsetAngle = Math.random() * Math.PI * 2;
-    const dist = 70 + Math.random() * 40;
-
-    const childNode = {
-      id: `leaf_${idx}`,
-      label: skill.label,
-      cat: skill.cat,
-      level: skill.level,
-      isHub: false,
-      r: 22 + Math.min(skill.label.length * 0.5, 10),
-      x: hub.x + Math.cos(offsetAngle) * dist,
-      y: hub.y + Math.sin(offsetAngle) * dist,
-      vx: (Math.random() - 0.5) * 0.8,
-      vy: (Math.random() - 0.5) * 0.8,
-      color: cat.color,
-      parentHub: hub
-    };
-
-    nodes.push(childNode);
-    nodeMap[childNode.id] = childNode;
-    hub.subCount++;
-
-    // Link Hub to Skill
-    links.push({
-      source: hub,
-      target: childNode,
-      length: 80 + Math.random() * 40,
-      label: 'INCLUDES',
-      k: 0.04
+    n.g.addEventListener('pointermove', e => {
+      if (!grab) return;
+      const p = point(e);
+      if (Math.hypot(p.x - grab.px, p.y - grab.py) > 4) moved = true;
+      n.x = p.x + grab.dx; n.y = p.y + grab.dy;
+      place();
     });
-  });
-
-  // Viewport & Interaction
-  camera = {
-    x: width / 2,
-    y: height / 2,
-    zoom: 1.0,
-    targetX: width / 2,
-    targetY: height / 2,
-    targetZoom: 1.0
-  };
-
-  let activeCategory = 'all';
-  let hoveredNode = null;
-  let focusedNode = null;
-  let draggedNode = null;
-  let mouse = { x: 0, y: 0, canvasX: 0, canvasY: 0 };
-  let pulseRings = [];
-
-  function addShockwave(x, y, color) {
-    pulseRings.push({ x, y, r: 10, opacity: 1, color });
+    n.g.addEventListener('pointerup', () => grab = null);
+    n.g.addEventListener('click', () => { if (!moved && n.cat) show(n.cat); });
   }
 
-  function getCanvasCoords(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top
-    };
-  }
-
-  function screenToWorld(sx, sy) {
-    return {
-      x: (sx - width / 2) / camera.zoom + camera.x,
-      y: (sy - height / 2) / camera.zoom + camera.y
-    };
-  }
-
-  canvas.addEventListener('mousemove', (e) => {
-    const c = getCanvasCoords(e);
-    mouse.canvasX = c.x;
-    mouse.canvasY = c.y;
-    const w = screenToWorld(c.x, c.y);
-    mouse.x = w.x;
-    mouse.y = w.y;
-
-    if (draggedNode) {
-      draggedNode.x = mouse.x;
-      draggedNode.y = mouse.y;
-      draggedNode.vx = 0;
-      draggedNode.vy = 0;
-      return;
-    }
-
-    let found = null;
-    for (let n of nodes) {
-      if (activeCategory !== 'all' && !n.isCentral && n.cat !== activeCategory && n.id !== `hub_${activeCategory}`) continue;
-      const dx = mouse.x - n.x;
-      const dy = mouse.y - n.y;
-      if (dx * dx + dy * dy <= (n.r + 5) * (n.r + 5)) {
-        found = n;
-        break;
-      }
-    }
-    hoveredNode = found;
-    canvas.style.cursor = hoveredNode ? 'pointer' : 'crosshair';
-
-    if (hoveredNode && tooltip) {
-      const screenX = (hoveredNode.x - camera.x) * camera.zoom + width / 2;
-      const screenY = (hoveredNode.y - camera.y) * camera.zoom + height / 2;
-      tooltip.innerHTML = `<strong>${hoveredNode.label}</strong>${hoveredNode.level ? `<br><span style="color:var(--accent2);">${hoveredNode.level}</span>` : ''}`;
-      tooltip.style.left = `${screenX}px`;
-      tooltip.style.top = `${screenY}px`;
-      tooltip.classList.add('visible');
-    } else if (tooltip) {
-      tooltip.classList.remove('visible');
-    }
+  $$('#graphFilterPills [data-cat]').forEach(b => b.addEventListener('click', () => show(b.dataset.cat)));
+  $('#zoomIn').addEventListener('click', () => zoom(0.8));
+  $('#zoomOut').addEventListener('click', () => zoom(1.25));
+  $('#resetSkillZoom').addEventListener('click', () => {
+    nodes.forEach(n => { n.x = n.ox; n.y = n.oy; });
+    place();
+    show('all');
   });
-
-  canvas.addEventListener('mousedown', () => {
-    if (hoveredNode) draggedNode = hoveredNode;
-  });
-
-  window.addEventListener('mouseup', () => {
-    draggedNode = null;
-  });
-
-  // Touch event support for mobile devices
-  canvas.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 1) {
-      const touch = e.touches[0];
-      const c = getCanvasCoords(touch);
-      const w = screenToWorld(c.x, c.y);
-      mouse.x = w.x;
-      mouse.y = w.y;
-      let found = null;
-      for (let n of nodes) {
-        if (activeCategory !== 'all' && !n.isCentral && n.cat !== activeCategory && n.id !== `hub_${activeCategory}`) continue;
-        const dx = mouse.x - n.x;
-        const dy = mouse.y - n.y;
-        if (dx * dx + dy * dy <= (n.r + 15) * (n.r + 15)) {
-          found = n;
-          break;
-        }
-      }
-      if (found) {
-        hoveredNode = found;
-        draggedNode = found;
-        focusedNode = found;
-        camera.targetX = found.x;
-        camera.targetY = found.y;
-        camera.targetZoom = found.isHub ? 1.5 : (found.isCentral ? 1.2 : 1.8);
-        addShockwave(found.x, found.y, found.color);
-        if (tooltip) {
-          const screenX = (found.x - camera.x) * camera.zoom + width / 2;
-          const screenY = (found.y - camera.y) * camera.zoom + height / 2;
-          tooltip.innerHTML = `<strong>${found.label}</strong>${found.level ? `<br><span style="color:var(--accent2);">${found.level}</span>` : ''}`;
-          tooltip.style.left = `${screenX}px`;
-          tooltip.style.top = `${screenY}px`;
-          tooltip.classList.add('visible');
-        }
-      }
-    }
-  }, { passive: true });
-
-  canvas.addEventListener('touchmove', (e) => {
-    if (draggedNode && e.touches.length === 1) {
-      const touch = e.touches[0];
-      const c = getCanvasCoords(touch);
-      const w = screenToWorld(c.x, c.y);
-      draggedNode.x = w.x;
-      draggedNode.y = w.y;
-      draggedNode.vx = 0;
-      draggedNode.vy = 0;
-      if (tooltip) {
-        const screenX = (draggedNode.x - camera.x) * camera.zoom + width / 2;
-        const screenY = (draggedNode.y - camera.y) * camera.zoom + height / 2;
-        tooltip.style.left = `${screenX}px`;
-        tooltip.style.top = `${screenY}px`;
-      }
-      if (e.cancelable) e.preventDefault();
-    }
-  }, { passive: false });
-
-  window.addEventListener('touchend', () => {
-    draggedNode = null;
-  });
-
-  canvas.addEventListener('click', () => {
-    if (hoveredNode) {
-      focusedNode = hoveredNode;
-      camera.targetX = hoveredNode.x;
-      camera.targetY = hoveredNode.y;
-      camera.targetZoom = hoveredNode.isHub ? 1.5 : (hoveredNode.isCentral ? 1.2 : 1.8);
-      addShockwave(hoveredNode.x, hoveredNode.y, hoveredNode.color);
-      if (typeof awardPoints === 'function') awardPoints(10, `Inspected skill: ${hoveredNode.label}`);
-    } else {
-      resetZoom();
-    }
-  });
-
-  function resetZoom() {
-    focusedNode = null;
-    camera.targetX = width / 2;
-    camera.targetY = height / 2;
-    camera.targetZoom = 1.0;
-  }
-
-  const resetBtn = document.getElementById('resetSkillZoom');
-  if (resetBtn) resetBtn.addEventListener('click', resetZoom);
-
-  const filterPills = document.querySelectorAll('#graphFilterPills .gpill[data-cat]');
-  filterPills.forEach(pill => {
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      filterPills.forEach(p => p.classList.remove('active'));
-      pill.classList.add('active');
-      activeCategory = pill.dataset.cat;
-      if (activeCategory === 'all') {
-        resetZoom();
-      } else {
-        const hub = nodeMap[`hub_${activeCategory}`];
-        if (hub) {
-          focusedNode = hub;
-          camera.targetX = hub.x;
-          camera.targetY = hub.y;
-          camera.targetZoom = 1.4;
-          addShockwave(hub.x, hub.y, hub.color);
-        }
-      }
-    });
-  });
-
-  let time = 0;
-  // Initialize pulsePos for links
-  links.forEach(l => l.pulsePos = Math.random());
-
-  function updatePhysics() {
-    time += 0.015;
-
-    camera.x += (camera.targetX - camera.x) * 0.1;
-    camera.y += (camera.targetY - camera.y) * 0.1;
-    camera.zoom += (camera.targetZoom - camera.zoom) * 0.1;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const a = nodes[i];
-
-      // Highly active Neural Network organic brownian drift
-      a.vx += Math.cos(time * 1.5 + i * 1.3) * 0.09;
-      a.vy += Math.sin(time * 1.5 + i * 1.7) * 0.09;
-
-      // Soft centroid gravity
-      a.vx += (width / 2 - a.x) * 0.0001;
-      a.vy += (height / 2 - a.y) * 0.0001;
-
-      // Repulsion between all nodes
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        let distSq = dx * dx + dy * dy || 1;
-        let minDist = a.r + b.r + 35; // increased space between nodes
-
-        if (distSq < minDist * minDist * 2) {
-          let dist = Math.sqrt(distSq);
-          let force = (minDist - dist) / dist;
-          if (force > 0) {
-            let fx = dx * force * 0.08;
-            let fy = dy * force * 0.08;
-            if (a !== draggedNode) { a.vx -= fx; a.vy -= fy; }
-            if (b !== draggedNode) { b.vx += fx; b.vy += fy; }
-          }
-        }
-      }
-    }
-
-    // Spring links
-    links.forEach(link => {
-      const a = link.source;
-      const b = link.target;
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      const delta = dist - link.length;
-      const k = link.k;
-
-      const fx = (dx / dist) * delta * k;
-      const fy = (dy / dist) * delta * k;
-
-      if (a !== draggedNode) { a.vx += fx; a.vy += fy; }
-      if (b !== draggedNode) { b.vx -= fx; b.vy -= fy; }
-
-      // Advance light pulse along link
-      link.pulsePos = (link.pulsePos + 0.005) % 1;
-    });
-
-    // Update positions
-    nodes.forEach(n => {
-      if (n === draggedNode) return;
-      n.vx *= 0.88; // damping
-      n.vy *= 0.88;
-      n.x += n.vx;
-      n.y += n.vy;
-
-      // Boundaries
-      const m = 40;
-      if (n.x < m) { n.x = m; n.vx *= -0.5; }
-      if (n.x > width - m) { n.x = width - m; n.vx *= -0.5; }
-      if (n.y < m) { n.y = m; n.vy *= -0.5; }
-      if (n.y > height - m) { n.y = height - m; n.vy *= -0.5; }
-    });
-
-    // Update shockwaves
-    for (let i = pulseRings.length - 1; i >= 0; i--) {
-      const ring = pulseRings[i];
-      ring.r += 3;
-      ring.opacity -= 0.03;
-      if (ring.opacity <= 0) pulseRings.splice(i, 1);
-    }
-  }
-
-  function draw() {
-    updatePhysics();
-
-    ctx.save();
-    ctx.clearRect(0, 0, width, height);
-
-    ctx.translate(width / 2, height / 2);
-    ctx.scale(camera.zoom, camera.zoom);
-    ctx.translate(-camera.x, -camera.y);
-
-    // Draw Shockwaves
-    pulseRings.forEach(ring => {
-      ctx.beginPath();
-      ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
-      ctx.strokeStyle = ring.color;
-      ctx.globalAlpha = Math.max(0, ring.opacity);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    });
-
-    // Draw Links
-    links.forEach(link => {
-      const a = link.source;
-      const b = link.target;
-
-      if (activeCategory !== 'all') {
-        if (!a.isCentral && !b.isCentral && a.cat !== activeCategory && b.cat !== activeCategory) return;
-      }
-
-      const isFocused = focusedNode && (a === focusedNode || b === focusedNode);
-      const isHovered = hoveredNode && (a === hoveredNode || b === hoveredNode);
-
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-
-      // Cyberpunk glowing grey lines
-      ctx.strokeStyle = (isFocused || isHovered) ? a.color : 'rgba(255, 255, 255, 0.2)';
-      ctx.lineWidth = (isFocused || isHovered) ? 2 : 1;
-      if (isFocused || isHovered) {
-        ctx.shadowColor = a.color;
-        ctx.shadowBlur = 8;
-      }
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      // Draw light pulse moving across line
-      const px = a.x + (b.x - a.x) * link.pulsePos;
-      const py = a.y + (b.y - a.y) * link.pulsePos;
-      ctx.beginPath();
-      ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = (isFocused || isHovered) ? a.color : '#ffffff';
-      ctx.shadowColor = a.color;
-      ctx.shadowBlur = 8;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Draw arrow head & text label
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist > (a.r + b.r)) {
-        const midX = a.x + dx * 0.5;
-        const midY = a.y + dy * 0.5;
-        const angle = Math.atan2(dy, dx);
-
-        // Arrow head near target
-        const targetBorderX = b.x - Math.cos(angle) * (b.r + 2);
-        const targetBorderY = b.y - Math.sin(angle) * (b.r + 2);
-
-        ctx.save();
-        ctx.translate(targetBorderX, targetBorderY);
-        ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-6, -4);
-        ctx.lineTo(-6, 4);
-        ctx.closePath();
-        ctx.fillStyle = ctx.strokeStyle;
-        ctx.fill();
-        ctx.restore();
-
-        // Label text on line
-        ctx.save();
-        ctx.translate(midX, midY);
-        if (Math.abs(angle) > Math.PI / 2) {
-          ctx.rotate(angle + Math.PI);
-        } else {
-          ctx.rotate(angle);
-        }
-        // White text for dark background
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.font = '8px "Space Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText(link.label, 0, -2);
-        ctx.restore();
-      }
-    });
-
-    // Draw Nodes
-    nodes.forEach(n => {
-      if (activeCategory !== 'all' && !n.isCentral && n.cat !== activeCategory && n.id !== `hub_${activeCategory}`) return;
-
-      const isHovered = hoveredNode === n;
-      const isFocused = focusedNode === n;
-      const scale = isHovered ? 1.08 : (isFocused ? 1.15 : 1.0);
-      const r = n.r * scale;
-
-      ctx.save();
-
-      // Neon glow aura for hovered/focused nodes in dark cyberpunk mode
-      if (isHovered || isFocused) {
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, r + (isFocused ? 8 : 6), 0, Math.PI * 2);
-        ctx.fillStyle = n.color;
-        ctx.globalAlpha = 0.3;
-        ctx.shadowColor = n.color;
-        ctx.shadowBlur = 20;
-        ctx.fill();
-        ctx.globalAlpha = 1.0;
-        ctx.shadowBlur = 0;
-      }
-
-      // Node Circle - Solid Color Fill
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = n.color;
-      ctx.fill();
-
-      // Thick white border
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-
-      // Soft drop shadow
-      ctx.shadowColor = 'rgba(0,0,0,0.4)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      ctx.shadowOffsetX = 0;
-      ctx.stroke(); // stroke again to apply shadow cleanly around edge
-
-      // Clear shadow for text
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-
-      // Node Text
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      if (n.isCentral) {
-        ctx.font = 'bold 12px "Inter", sans-serif';
-      } else if (n.isHub) {
-        ctx.font = 'bold 10px "Inter", sans-serif';
-      } else {
-        ctx.font = '9px "Inter", sans-serif';
-      }
-
-      // Wrap text
-      const words = n.label.split(' ');
-      if (words.length > 1 && !n.isCentral) {
-        const mid = Math.ceil(words.length / 2);
-        const line1 = words.slice(0, mid).join(' ');
-        const line2 = words.slice(mid).join(' ');
-        ctx.fillText(line1, n.x, n.y - 6);
-        ctx.fillText(line2, n.x, n.y + 6);
-      } else {
-        ctx.fillText(n.label, n.x, n.y);
-      }
-
-      ctx.restore();
-    });
-
-    ctx.restore();
-    requestAnimationFrame(draw);
-  }
-
-  draw();
+  build();
+  new ResizeObserver(build).observe(svg);
 }
+
+redirectOldLinks();
+initNav();
+initProjects();
+initViewer();
+initCopy();
+initCell();
+document.fonts.load('700 14px Barlow').then(initSkillsGraph, initSkillsGraph);

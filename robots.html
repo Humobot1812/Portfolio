@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robots | Abhinav Goel</title>
+  <meta name="description" content="Robots Abhinav Goel has designed, wired and programmed: warehouse AMR, e-Yantra mobile manipulator, cave rover, drones and ground station.">
+  <meta name="author" content="Abhinav Goel">
+  <meta name="theme-color" content="#0a0f1c">
+  <meta property="og:title" content="Abhinav Goel, Autonomous Robotics Engineer">
+  <meta property="og:description" content="ROS 2 autonomy, UAVs and robot hardware.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://Humobot1812.github.io/Portfolio/robots.html">
+  <meta property="og:image" content="https://Humobot1812.github.io/Portfolio/assets/media/ware-front.webp">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0f1c'/><path d='M7 26h12M11 26v-7l7-9 7 5' stroke='%2322d3ee' stroke-width='3.5' fill='none'/><circle cx='18' cy='10' r='3' fill='%2322d3ee'/></svg>">
+  <link rel="preload" href="assets/fonts/Archivo-Expanded-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="./">Abhinav Goel</a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Sections">
+      <a href="./">Home</a><a href="robots.html" class="here" aria-current="page">Robots</a><a href="skills.html">Skills</a><a href="experience.html">Experience</a><a href="results.html">Results</a><a href="contact.html">Contact</a>
+      <a class="resume" href="assets/resume/Abhinav_Goel_Robotics_Engineer_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
+    </nav>
+  </header>
+
+  <main id="main">
+  <section id="projects" class="work">
+    <div class="wrap">
+      <div class="head">
+        <h1 class="title">Robots, on the record</h1>
+        <p>Every one links to its code or video. Each picture says whether it is a photo, simulation, CAD or screenshot.</p>
+      </div>
+      <div class="keys filters" role="group" aria-label="Filter projects">
+        <button type="button" class="key" data-filter="all" aria-pressed="true">All 16</button>
+        <button type="button" class="key" data-filter="ros" aria-pressed="false">ROS 2 and SLAM</button>
+        <button type="button" class="key" data-filter="uav" aria-pressed="false">Drones</button>
+        <button type="button" class="key" data-filter="hardware" aria-pressed="false">Hardware</button>
+        <button type="button" class="key" data-filter="gcs" aria-pressed="false">Ground control</button>
+      </div>
+      
+      <article id="p-wareops" class="station" data-cats="ros hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Photo"><img src="assets/media/ware-front.webp" alt="WareOps robot with lidar and camera mast on a workbench" loading="lazy"></figure><figure class="view" data-kind="Photo" hidden><img src="assets/media/ware-open.webp" alt="WareOps chassis opened showing battery and electronics" loading="lazy"></figure><figure class="view" data-kind="Photo" hidden><img src="assets/media/ware-bench.webp" alt="WareOps robot on the build bench" loading="lazy"></figure><figure class="view" data-kind="Photo" hidden><img src="assets/media/ware-inside.webp" alt="Wiring inside the WareOps robot" loading="lazy"></figure><span class="kind">Photo</span></div>
+          <div class="keys" role="group" aria-label="WareOps warehouse auditing robot views"><button type="button" class="key" aria-pressed="true" data-view="0">Front</button><button type="button" class="key" aria-pressed="false" data-view="1">Electronics</button><button type="button" class="key" aria-pressed="false" data-view="2">Bench</button><button type="button" class="key" aria-pressed="false" data-view="3">Wiring</button></div>
+        </div>
+        <div class="station-text">
+          <h3>WareOps warehouse auditing robot</h3>
+          <p class="when">WareOps, Dec 2025 to Aug 2026 <span class="status">Completed</span></p>
+          <p>A ROS 2 mobile robot that drives warehouse aisles, sweeps multi-tier racks with a 2-DOF camera mast and audits stock in real time.</p>
+          <dl class="specs"><div><dt>Navigation</dt><dd>Nav2, AMCL, SLAM Toolbox, ros2_control</dd></div><div><dt>Vision</dt><dd>Pan-tilt gimbal with dual QR engine</dd></div><div><dt>Compute</dt><dd>Raspberry Pi 4, Arduino Nano, ESP32-CAM</dd></div><div><dt>Sensing</dt><dd>RPLidar A1M8</dd></div><div><dt>Simulation</dt><dd>Gazebo Ignition, matched to hardware</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/WareOps" target="_blank" rel="noopener">Hardware and simulation code</a><a class="link" href="https://youtube.com/playlist?list=PLdkPHi9wHG-M" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-krishi" class="station flip" data-cats="ros">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Arena photo"><img src="assets/media/krishi-arena.webp" alt="UR5 arm over fruit trays in the e-Yantra hardware arena" loading="lazy"></figure><figure class="view" data-kind="Simulation" hidden><img src="assets/media/krishi-sim.webp" alt="UR5 arm beside shelves in simulation" loading="lazy"></figure><figure class="view" data-kind="Simulation" hidden><img src="assets/media/krishi-map.webp" alt="Top view of the crop field route with three waypoints" loading="lazy"></figure><figure class="view fit" data-kind="Screenshot" hidden><img src="assets/media/krishi-cctv.webp" alt="Six camera views of the e-Yantra arena" loading="lazy"></figure><span class="kind">Arena photo</span></div>
+          <div class="keys" role="group" aria-label="e-Yantra KrishiCobot views"><button type="button" class="key" aria-pressed="true" data-view="0">Arena</button><button type="button" class="key" aria-pressed="false" data-view="1">Arm sim</button><button type="button" class="key" aria-pressed="false" data-view="2">Route</button><button type="button" class="key" aria-pressed="false" data-view="3">Arena cameras</button></div>
+        </div>
+        <div class="station-text">
+          <h3>e-Yantra KrishiCobot</h3>
+          <p class="when">IIT Bombay, Aug 2025 to May 2026 <span class="status">Top 10 of 400+ teams</span></p>
+          <p>An agricultural mobile manipulator for crop monitoring: it navigates the field, finds and classifies fruit, and picks and places with a UR5 arm.</p>
+          <dl class="specs"><div><dt>Autonomy</dt><dd>ROS 2, Nav2, SLAM</dd></div><div><dt>Manipulation</dt><dd>UR5 with MoveIt 2, visual servoing</dd></div><div><dt>Perception</dt><dd>OpenCV, YOLO, ArUco</dd></div><div><dt>Result</dt><dd>National Top 10, e-Yantra 2025-26</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Krishi_Cobot" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXre4uqwJgKRXPLFkSnAbvKIY" target="_blank" rel="noopener">Demo videos</a></p>
+        </div>
+      </article>
+      <article id="p-cave-diver" class="station" data-cats="ros hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="CAD animation"><video src="assets/media/cave-turntable.mp4" poster="assets/media/cave-turntable.webp" muted loop playsinline preload="none" aria-label="Turntable of the rover CAD model"></video></figure><figure class="view" data-kind="CAD animation" hidden><video src="assets/media/cave-steering.mp4" poster="assets/media/cave-steering.webp" muted loop playsinline preload="none" aria-label="Six wheels changing steering modes"></video></figure><figure class="view" data-kind="CAD animation" hidden><video src="assets/media/cave-suspension.mp4" poster="assets/media/cave-suspension.webp" muted loop playsinline preload="none" aria-label="Rocker-bogie suspension travel"></video></figure><figure class="view" data-kind="CAD animation" hidden><video src="assets/media/cave-pantilt.mp4" poster="assets/media/cave-pantilt.webp" muted loop playsinline preload="none" aria-label="Pan-tilt camera head moving"></video></figure><figure class="view" data-kind="CAD animation" hidden><video src="assets/media/cave-exploded.mp4" poster="assets/media/cave-exploded.webp" muted loop playsinline preload="none" aria-label="Exploded view of the rover"></video></figure><figure class="view" data-kind="Simulation" hidden><img src="assets/media/cave-hud.webp" alt="RGB and thermal camera views in a simulated cave" loading="lazy"></figure><span class="kind">CAD animation</span></div>
+          <div class="keys" role="group" aria-label="CAVE_DIVER six-wheel cave rover views"><button type="button" class="key" aria-pressed="true" data-view="0">Turntable</button><button type="button" class="key" aria-pressed="false" data-view="1">Steering</button><button type="button" class="key" aria-pressed="false" data-view="2">Suspension</button><button type="button" class="key" aria-pressed="false" data-view="3">Camera head</button><button type="button" class="key" aria-pressed="false" data-view="4">Exploded</button><button type="button" class="key" aria-pressed="false" data-view="5">Thermal HUD</button></div>
+        </div>
+        <div class="station-text">
+          <h3>CAVE_DIVER six-wheel cave rover</h3>
+          <p class="when">Personal project, Sep 2026</p>
+          <p>A rover for GPS-denied caves: ROS 2 simulation with LiDAR SLAM and thermal vision, plus a CAD model and wiring design.</p>
+          <dl class="specs"><div><dt>Drive</dt><dd>Rocker-bogie, six driven and steered wheels</dd></div><div><dt>Envelope</dt><dd>750 x 700 x 404 mm, about 15.3 kg</dd></div><div><dt>Design</dt><dd>Fusion 360 model, KiCad schematic</dd></div><div><dt>Operator</dt><dd>Flask ground station with RGB, thermal and gas telemetry</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/CAVE_DIVER_6_Wheeled_Rover" target="_blank" rel="noopener">Code and design files</a></p>
+        </div>
+      </article>
+      <article id="p-dronegcs" class="station flip" data-cats="uav gcs">
+        <div class="viewer">
+          <div class="screen wide"><figure class="view" data-kind="Screenshot"><img src="assets/media/gcs-cockpit.webp" alt="Flight display over a satellite map" loading="lazy"></figure><figure class="view" data-kind="Screenshot" hidden><img src="assets/media/gcs-mission.webp" alt="Waypoint mission with telemetry oscilloscope" loading="lazy"></figure><figure class="view" data-kind="Screenshot" hidden><img src="assets/media/gcs-copilot.webp" alt="Copilot panel beside a mission" loading="lazy"></figure><figure class="view" data-kind="Screenshot" hidden><img src="assets/media/gcs-preflight.webp" alt="Preflight checklist dialog" loading="lazy"></figure><span class="kind">Screenshot</span></div>
+          <div class="keys" role="group" aria-label="DroneGCS multi-UAV ground station views"><button type="button" class="key" aria-pressed="true" data-view="0">Cockpit</button><button type="button" class="key" aria-pressed="false" data-view="1">Mission</button><button type="button" class="key" aria-pressed="false" data-view="2">Copilot</button><button type="button" class="key" aria-pressed="false" data-view="3">Preflight</button></div>
+        </div>
+        <div class="station-text">
+          <h3>DroneGCS multi-UAV ground station</h3>
+          <p class="when">Personal project, Sep 2026 to present <span class="status">In progress</span></p>
+          <p>A ground control station for flying several drones: flight instruments, tactical map, mission planning, safety confirmations and live video.</p>
+          <dl class="specs"><div><dt>Built with</dt><dd>C++17, Qt 6, QML</dd></div><div><dt>Link</dt><dd>MAVLink v2, ArduPilot and PX4</dd></div><div><dt>Operator tools</dt><dd>HUD telemetry, waypoints, geofence, preflight checklist</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/DroneGCS" target="_blank" rel="noopener">Code</a></p>
+        </div>
+      </article>
+      <article id="p-3d" class="station" data-cats="ros hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Video"><video src="assets/media/lidar-scan.mp4" poster="assets/media/lidar-scan.webp" muted loop playsinline preload="none" aria-label="LiDAR rig and the 3D point cloud building up on a laptop"></video></figure><figure class="view" data-kind="Video still" hidden><img src="assets/media/lidar-cloud.webp" alt="3D point cloud of a room in RViz2" loading="lazy"></figure><figure class="view" data-kind="Video still" hidden><img src="assets/media/lidar-rig.webp" alt="RPLidar on its tilt mount" loading="lazy"></figure><span class="kind">Video</span></div>
+          <div class="keys" role="group" aria-label="3D LiDAR scanner from a 2D RPLidar views"><button type="button" class="key" aria-pressed="true" data-view="0">Scanning</button><button type="button" class="key" aria-pressed="false" data-view="1">Point cloud</button><button type="button" class="key" aria-pressed="false" data-view="2">The rig</button></div>
+        </div>
+        <div class="station-text">
+          <h3>3D LiDAR scanner from a 2D RPLidar</h3>
+          <p class="when">Personal project</p>
+          <p>A ROS 2 system that tilts a flat 2D LiDAR with a servo and stacks the scans into a live 3D point cloud of a room.</p>
+          <dl class="specs"><div><dt>Sensor</dt><dd>RPLidar A1M8 on a servo tilt bracket</dd></div><div><dt>Compute</dt><dd>Raspberry Pi reads the LiDAR, a laptop builds the cloud over Wi-Fi</dd></div><div><dt>Processing</dt><dd>Dynamic TF and voxel-averaged accumulation</dd></div><div><dt>Stack</dt><dd>ROS 2 Humble, Python, Arduino, RViz2</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/2D_To_3D_Lidar_Converter" target="_blank" rel="noopener">Code</a></p>
+        </div>
+      </article>
+      <article id="p-six-legged" class="station flip" data-cats="hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Video"><video src="assets/media/hex-legs.mp4" poster="assets/media/hex-legs.webp" muted loop playsinline preload="none" aria-label="Hexapod moving its legs"></video></figure><figure class="view" data-kind="Video" hidden><video src="assets/media/hex-reel.mp4" poster="assets/media/hex-reel.webp" muted loop playsinline preload="none" aria-label="Hexapod build shown from several angles"></video></figure><figure class="view" data-kind="Video" hidden><video src="assets/media/hex-motion.mp4" poster="assets/media/hex-motion.webp" muted loop playsinline preload="none" aria-label="Hexapod legs raised in motion"></video></figure><figure class="view" data-kind="Video" hidden><video src="assets/media/hex-code.mp4" poster="assets/media/hex-code.webp" muted loop playsinline preload="none" aria-label="Hexapod running code from a laptop"></video></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/hex-front.webp" alt="Blue hexapod seen from the front" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/hex-top.webp" alt="Blue hexapod seen from above" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/hex-frame.webp" alt="Hexapod body frame and leg mounts" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/hex-bench.webp" alt="Hexapod on the bench beside a laptop" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/hex-black.webp" alt="Black-legged hexapod on a wooden table" loading="lazy"></figure><span class="kind">Video</span></div>
+          <div class="keys" role="group" aria-label="Six-legged hexapod robot views"><button type="button" class="key" aria-pressed="true" data-view="0">Leg test</button><button type="button" class="key" aria-pressed="false" data-view="1">Build reel</button><button type="button" class="key" aria-pressed="false" data-view="2">Motion</button><button type="button" class="key" aria-pressed="false" data-view="3">With code</button><button type="button" class="key" aria-pressed="false" data-view="4">Front</button><button type="button" class="key" aria-pressed="false" data-view="5">Top</button><button type="button" class="key" aria-pressed="false" data-view="6">Frame</button><button type="button" class="key" aria-pressed="false" data-view="7">Bench</button><button type="button" class="key" aria-pressed="false" data-view="8">Black build</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Six-legged hexapod robot</h3>
+          <p class="when">Personal project</p>
+          <p>A walking robot with a printed frame and servo-driven legs, wired and programmed on the bench.</p>
+          <dl class="specs"><div><dt>Legs</dt><dd>Six, each with servo joints</dd></div><div><dt>Frame</dt><dd>3D printed</dd></div><div><dt>Electronics</dt><dd>Arduino and a servo driver board</dd></div></dl>
+          
+        </div>
+      </article>
+      <article id="p-animatronic" class="station" data-cats="hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Video"><video src="assets/media/eye-move.mp4" poster="assets/media/eye-move.webp" muted loop playsinline preload="none" aria-label="Animatronic eye moving"></video></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/eye-photo.webp" alt="Eye mechanism on the workbench" loading="lazy"></figure><span class="kind">Video</span></div>
+          <div class="keys" role="group" aria-label="Animatronic eye views"><button type="button" class="key" aria-pressed="true" data-view="0">Moving</button><button type="button" class="key" aria-pressed="false" data-view="1">Mechanism</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Animatronic eye</h3>
+          <p class="when">Personal project</p>
+          <p>A small servo-driven eye mechanism that looks around.</p>
+          <dl class="specs"><div><dt>Motion</dt><dd>Servo driven</dd></div><div><dt>Mount</dt><dd>Printed bracket</dd></div></dl>
+          
+        </div>
+      </article>
+      <article id="p-safepilot" class="station flip" data-cats="uav gcs">
+        <div class="viewer">
+          <div class="screen wide"><figure class="view" data-kind="Diagram"><div class="fence" role="img" aria-label="Diagram of a geofence with return-to-launch"><svg viewBox="0 0 400 260"><path d="M60 50 330 34 368 208 44 226Z" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="12 8"/><path d="M110 170C180 60 260 90 356 120" fill="none" stroke="#22d3ee" stroke-width="4"/><path d="M356 120C310 210 190 215 110 170" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="110" cy="170" r="12" fill="currentColor"/><circle cx="356" cy="120" r="9" fill="#22d3ee"/><text x="68" y="204">HOME</text><text x="246" y="152">BREACH: RTL</text></svg></div></figure><span class="kind">Diagram</span></div>
+          <div class="keys" role="group" aria-label="SafePilot beginner-safe drone controller views" hidden><button type="button" class="key" aria-pressed="true" data-view="0">Geofence</button></div>
+        </div>
+        <div class="station-text">
+          <h3>SafePilot beginner-safe drone controller</h3>
+          <p class="when">Open source, Sep 2026 to present <span class="status">In progress</span></p>
+          <p>A ROS 2 drone controller that keeps beginners safe, with software limits between the pilot and the aircraft.</p>
+          <dl class="specs"><div><dt>Control</dt><dd>Joystick teleoperation with enforced safety limits</dd></div><div><dt>Safety</dt><dd>Geofence with automatic return to launch on breach</dd></div><div><dt>Assistance</dt><dd>Autonomous modes through MAVSDK</dd></div><div><dt>Stack</dt><dd>ROS 2, MAVSDK, MAVLink, Python</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/SafePilot" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLA9GiRySjWBQ" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-differential" class="station" data-cats="ros">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Simulation"><img src="assets/media/diff-sim.webp" alt="RViz map of a maze beside the robot in Gazebo" loading="lazy"></figure><figure class="view fit" data-kind="SLAM map" hidden><img src="assets/media/diff-map.webp" alt="Occupancy grid map of the maze" loading="lazy"></figure><span class="kind">Simulation</span></div>
+          <div class="keys" role="group" aria-label="Differential drive navigation robot views"><button type="button" class="key" aria-pressed="true" data-view="0">Navigation</button><button type="button" class="key" aria-pressed="false" data-view="1">Map</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Differential drive navigation robot</h3>
+          <p class="when">Jun to Jul 2025 <span class="status">7 GitHub stars</span></p>
+          <p>A full mapping, localisation and navigation pipeline in a Gazebo maze, with a tutorial series covering the build.</p>
+          <dl class="specs"><div><dt>Mapping</dt><dd>SLAM Toolbox 2D occupancy grid</dd></div><div><dt>Localisation</dt><dd>AMCL with EKF</dd></div><div><dt>Planning</dt><dd>Nav2 with obstacle avoidance</dd></div><div><dt>Stack</dt><dd>ROS 2 Humble, Gazebo, C++, Python</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Differential-Drive-ROS2-Navigation-Project" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrdPEn6yGiKLtTjNABXvn0qj" target="_blank" rel="noopener">Tutorials</a></p>
+        </div>
+      </article>
+      <article id="p-disaster" class="station flip" data-cats="uav">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Photo, club drone show"><img src="assets/media/uav-night.webp" alt="Quadcopter lit blue on grass at night" loading="lazy"></figure><figure class="view fit" data-kind="Photo, club drone show" hidden><img src="assets/media/uav-ground.webp" alt="Quadcopter on the ground before a night flight" loading="lazy"></figure><figure class="view fit" data-kind="Photo, club drone show" hidden><img src="assets/media/uav-letters.webp" alt="Light trails spelling AFC" loading="lazy"></figure><figure class="view fit" data-kind="Certificate" hidden><img src="assets/media/cert-nidar.webp" alt="NIDAR certificate of participation" loading="lazy"></figure><span class="kind">Photo, club drone show</span></div>
+          <div class="keys" role="group" aria-label="Disaster surveillance drone views"><button type="button" class="key" aria-pressed="true" data-view="0">Drone</button><button type="button" class="key" aria-pressed="false" data-view="1">Before flight</button><button type="button" class="key" aria-pressed="false" data-view="2">Light trails</button><button type="button" class="key" aria-pressed="false" data-view="3">Certificate</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Disaster surveillance drone</h3>
+          <p class="when">NIDAR challenge, Jul 2025 to Jan 2026 <span class="status">Completed</span></p>
+          <p>An autonomous UAV that surveys an area for disaster response from a polygon drawn by the operator.</p>
+          <dl class="specs"><div><dt>Mission</dt><dd>Polygon survey of about 75 acres</dd></div><div><dt>Perception</dt><dd>YOLO human detection</dd></div><div><dt>Safety</dt><dd>Geofence and automatic return to launch</dd></div><div><dt>Stack</dt><dd>ArduPilot, DroneKit, MAVLink, Python</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Autonomous_drone" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrco9mI7xbGSEP1FIZtFDI6o" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-survey" class="station" data-cats="uav">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Diagram"><div class="fence" role="img" aria-label="Diagram: a target pixel in the camera image is converted to GPS coordinates"><svg viewBox="0 0 400 260"><rect x="30" y="50" width="160" height="120" fill="none" stroke="currentColor" stroke-width="3"/><path d="M110 98v24M98 110h24" stroke="currentColor" stroke-width="2"/><rect x="136" y="72" width="30" height="30" fill="#22d3ee"/><path d="M168 87C230 60 260 90 292 118" fill="none" stroke="#22d3ee" stroke-width="4"/><circle cx="300" cy="128" r="13" fill="#22d3ee"/><path d="M250 128h100M300 80v100" stroke="currentColor" stroke-width="2"/><text x="30" y="200">CAMERA PIXEL</text><text x="256" y="214">LAT, LON</text></svg></div></figure><figure class="view fit" data-kind="Certificate" hidden><img src="assets/media/cert-aerothon25.webp" alt="AeroTHON 2025 participation certificate" loading="lazy"></figure><span class="kind">Diagram</span></div>
+          <div class="keys" role="group" aria-label="Survey and target detection drone views"><button type="button" class="key" aria-pressed="true" data-view="0">Method</button><button type="button" class="key" aria-pressed="false" data-view="1">Certificate</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Survey and target detection drone</h3>
+          <p class="when">SAE Aerothon, Jan to Jun 2025 <span class="status">Completed</span></p>
+          <p>A ROS 2 drone that finds a target from the air and turns its position in the camera image into GPS coordinates.</p>
+          <dl class="specs"><div><dt>Geolocation</dt><dd>Camera pixel to GPS conversion</dd></div><div><dt>Control</dt><dd>PID centring for lock-on in flight</dd></div><div><dt>Autonomy</dt><dd>ROS 2 stack with ArduPilot</dd></div><div><dt>Stack</dt><dd>ROS 2, MAVLink, OpenCV, Python</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Aerothon-25" target="_blank" rel="noopener">Code</a></p>
+        </div>
+      </article>
+      <article id="p-multi-protocol" class="station flip" data-cats="hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view fit" data-kind="Photo"><img src="assets/media/tx-photo.webp" alt="Finished transmitter with LCD, keypad and joysticks" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-proto.webp" alt="Transmitter electronics on a breadboard" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-side.webp" alt="Side of the transmitter showing wiring" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-panel.webp" alt="Keypad, joysticks and dials wired to the front panel" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-wiring.webp" alt="Breadboard wiring behind the panel" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-lcd.webp" alt="Ribbon wiring into the display board" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-edge.webp" alt="Transmitter enclosure seen edge on" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/tx-arm.webp" alt="Transmitter beside the robotic arm" loading="lazy"></figure><figure class="view fit" data-kind="Design render" hidden><img src="assets/media/tx-render.webp" alt="Rendered views of the final enclosure" loading="lazy"></figure><span class="kind">Photo</span></div>
+          <div class="keys" role="group" aria-label="Multi-protocol ESP32 transmitter views"><button type="button" class="key" aria-pressed="true" data-view="0">Finished</button><button type="button" class="key" aria-pressed="false" data-view="1">Prototype</button><button type="button" class="key" aria-pressed="false" data-view="2">Side</button><button type="button" class="key" aria-pressed="false" data-view="3">Control panel</button><button type="button" class="key" aria-pressed="false" data-view="4">Wiring</button><button type="button" class="key" aria-pressed="false" data-view="5">Display wiring</button><button type="button" class="key" aria-pressed="false" data-view="6">Enclosure</button><button type="button" class="key" aria-pressed="false" data-view="7">With the arm</button><button type="button" class="key" aria-pressed="false" data-view="8">Render</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Multi-protocol ESP32 transmitter</h3>
+          <p class="when">Personal project, Apr to Jul 2026 <span class="status">Completed</span></p>
+          <p>A hand-built robot transmitter that talks over four radio links and shows link state on its own screen.</p>
+          <dl class="specs"><div><dt>Radios</dt><dd>NRF24L01, ESP-NOW, WiFi, Bluetooth</dd></div><div><dt>Display</dt><dd>ST7920 LCD with signal and battery</dd></div><div><dt>Input</dt><dd>Joysticks, keypad and MPU6050 tilt control</dd></div><div><dt>Stack</dt><dd>Dual ESP32, C++</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Smart-Multi-Protocol-ESP32-Transmitter" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrcIQ--fLJ0yJLYn_Ju9vp3u" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-esp32-s3" class="station" data-cats="hardware uav">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Photo"><img src="assets/media/esp-drone.webp" alt="Small custom quadcopter with exposed electronics" loading="lazy"></figure><span class="kind">Photo</span></div>
+          <div class="keys" role="group" aria-label="ESP32-S3 quadcopter views" hidden><button type="button" class="key" aria-pressed="true" data-view="0">Build</button></div>
+        </div>
+        <div class="station-text">
+          <h3>ESP32-S3 quadcopter</h3>
+          <p class="when">Jan to Feb 2026 <span class="status">In progress</span></p>
+          <p>A small quadcopter built from scratch, down to the motor drivers and the flight firmware.</p>
+          <dl class="specs"><div><dt>Motor drive</dt><dd>Custom MOSFET ESC design</dd></div><div><dt>Altitude</dt><dd>Barometric pressure sensor</dd></div><div><dt>Firmware</dt><dd>Manual flight control</dd></div><div><dt>Compute</dt><dd>ESP32-S3</dd></div></dl>
+          <p class="links"><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrcVR0A4IEijRmWpTvdtAOpG" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-modular" class="station flip" data-cats="hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Video"><video src="assets/media/arm-move.mp4" poster="assets/media/arm-move.webp" muted loop playsinline preload="none" aria-label="Robotic arm moving its joints"></video></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/arm-bench.webp" alt="Robotic arm on the workbench" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/arm-photo.webp" alt="Robotic arm raised on its mobile base" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/arm-side.webp" alt="Robotic arm reaching out" loading="lazy"></figure><figure class="view fit" data-kind="Photo" hidden><img src="assets/media/arm-back.webp" alt="Robotic arm seen from behind" loading="lazy"></figure><figure class="view fit" data-kind="Photo with notes" hidden><img src="assets/media/arm-angles.webp" alt="Arm with joint angles drawn over it" loading="lazy"></figure><span class="kind">Video</span></div>
+          <div class="keys" role="group" aria-label="Modular robotic arm views"><button type="button" class="key" aria-pressed="true" data-view="0">Moving</button><button type="button" class="key" aria-pressed="false" data-view="1">On the bench</button><button type="button" class="key" aria-pressed="false" data-view="2">Raised</button><button type="button" class="key" aria-pressed="false" data-view="3">Reaching</button><button type="button" class="key" aria-pressed="false" data-view="4">Rear</button><button type="button" class="key" aria-pressed="false" data-view="5">Joint angles</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Modular robotic arm</h3>
+          <p class="when">Personal project <span class="status">In progress</span></p>
+          <p>A servo arm on a mobile base for pick and place, with joint-level motion control.</p>
+          <dl class="specs"><div><dt>Joints</dt><dd>5 degrees of freedom, servo driven</dd></div><div><dt>Motion</dt><dd>Inverse kinematics and trajectory planning</dd></div><div><dt>Gripper</dt><dd>Position feedback and adaptive grip</dd></div><div><dt>Stack</dt><dd>Arduino</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Robotic_arm" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrfH8nIemp8dex-iXVDAhFrE" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-snake" class="station" data-cats="hardware ros">
+        <div class="viewer">
+          <div class="screen"><figure class="view fit" data-kind="Simulation"><img src="assets/media/snake-sim.webp" alt="Snake robot structure, joint angle plots and gait" loading="lazy"></figure><span class="kind">Simulation</span></div>
+          <div class="keys" role="group" aria-label="Snake robot views" hidden><button type="button" class="key" aria-pressed="true" data-view="0">Simulation</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Snake robot</h3>
+          <p class="when">Personal project, biologically inspired <span class="status">Completed</span></p>
+          <p>A segmented robot that moves like a serpent to get through confined spaces.</p>
+          <dl class="specs"><div><dt>Body</dt><dd>Modular segments with servo actuators</dd></div><div><dt>Gait</dt><dd>Sinusoidal wave generation</dd></div><div><dt>Terrain</dt><dd>Adaptation and obstacle traversal</dd></div><div><dt>Stack</dt><dd>Arduino, ROS 2 simulation</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Snake_Robot" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrfZkettRaDpBSPST9bW0gwt" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+      <article id="p-hostel" class="station flip" data-cats="hardware">
+        <div class="viewer">
+          <div class="screen"><figure class="view" data-kind="Photo"><img src="assets/media/hostel.webp" alt="RFID reader and microcontroller on a breadboard" loading="lazy"></figure><span class="kind">Photo</span></div>
+          <div class="keys" role="group" aria-label="Hostel attendance system views" hidden><button type="button" class="key" aria-pressed="true" data-view="0">Hardware</button></div>
+        </div>
+        <div class="station-text">
+          <h3>Hostel attendance system</h3>
+          <p class="when">Campus project, IoT and automation <span class="status">Completed</span></p>
+          <p>RFID attendance and visitor tracking for a hostel, logging entries as they happen.</p>
+          <dl class="specs"><div><dt>Input</dt><dd>RFID card reader linked to student records</dd></div><div><dt>Reporting</dt><dd>Web dashboard for attendance and occupancy</dd></div><div><dt>Visitors</dt><dd>Check-in with verification</dd></div><div><dt>Stack</dt><dd>Python, Flask, database</dd></div></dl>
+          <p class="links"><a class="link" href="https://github.com/Humobot1812/Hostel_Attendance_system" target="_blank" rel="noopener">Code</a><a class="link" href="https://youtube.com/playlist?list=PLQcgql__dXrdcgOFiZDvgCmWUzh8-lwnc" target="_blank" rel="noopener">Video playlist</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  </main>
+
+  <footer><p>© 2026 Abhinav Goel</p><p>Muzaffarnagar, Uttar Pradesh</p></footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
