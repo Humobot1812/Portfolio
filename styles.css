@@ -201,3 +201,16 @@ main>section:only-child{flex:1}
 .viewbox .keys{justify-content:center}
 .shots figure.clip{position:relative;cursor:pointer}
 .shots figure.clip::after{content:"\25B6";position:absolute;top:0;left:0;right:0;aspect-ratio:4/3;margin:auto;display:grid;place-items:center;pointer-events:none;font-size:2.6rem;color:var(--ink);text-shadow:0 0 14px #000,0 0 4px #000}
+
+/* phones: two gallery items a row, an address that breaks only at the @, finger-sized controls */
+@media(max-width:600px){
+  .lab .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .lab .shots figcaption{font-size:.8rem;line-height:1.4}
+  .shots figure.clip::after{font-size:1.8rem}
+  .mail{font-size:clamp(.9rem,4.4vw,1.4rem)}
+}
+@media(pointer:coarse),(max-width:600px){
+  .key,.menu{min-height:44px;min-width:44px}
+  .links{gap:0 1.4rem}
+  .link{display:inline-flex;align-items:center;min-height:44px}
+}
