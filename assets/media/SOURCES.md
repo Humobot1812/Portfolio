@@ -9,3 +9,4 @@ All files are resized copies; no generated imagery.
 - uav-night: github.com/Humobot1812/Autonomous_drone
 - others: assets/images
 - g-*: own photos and videos from the Downloads project folders, resized, metadata removed; gallery videos keep their sound
+- esp-01 to esp-13: own photos and circuit sketch of the quadcopter build
